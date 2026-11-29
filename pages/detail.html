@@ -167,13 +167,13 @@
 
                     <div class="sm:col-span-6 text-[13px] sm:text-xs">
                         <div id="specs-header" class="text-blue-400 mb-3 font-medium">
-                            Характеристики ⌃
+                            Характеристики
                         </div>
                         <dl id="specs-list" class="space-y-2.5 sm:space-y-1.5">
                             <!-- Рендерится из JS -->
                         </dl>
                         <div class="text-blue-400 mt-3 cursor-pointer hover:underline" id="car-score-link">
-                            Оценка автомобиля 8.4 ⌄
+                            Оценка автомобиля 8.4
                         </div>
                     </div>
                 </div>
@@ -353,7 +353,7 @@
                 }
 
                 // Характеристики
-                document.getElementById('specs-header').textContent = `Характеристики ${fullCarName} ⌃`;
+                document.getElementById('specs-header').textContent = `Характеристики ${fullCarName}`;
                 const specsList = document.getElementById('specs-list');
                 specsList.innerHTML = '';
                 buildSpecsArray(modelObj, review).forEach(spec => {
