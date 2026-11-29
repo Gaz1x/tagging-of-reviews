@@ -1,148 +1,374 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Отзывы владельцев об автомобилях — Дром</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        dromRed: '#db1d24',
-                        dromBlue: '#2b87db',
-                        dromBlueHover: '#2272bc',
-                        dromGreen: '#78a531',
-                        pageBg: '#000000',
-                        panelBg: '#1c1c1e',
-                        inputBg: '#2c2c2e',
-                        pillBg: '#242426',
-                    },
-                    fontFamily: {
-                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
-                    },
-                },
-            },
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ДРОМ — Прототип списка отзывов</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0d0e10;
+      color: #f2f3f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Шапка 1-в-1 как на скриншоте */
+    .header {
+      background-color: #16171a;
+      border-bottom: 1px solid #24262b;
+      padding: 10px 16px;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .change-mode-link {
+      color: #e4e6eb;
+      font-size: 12.5px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      background-color: #d92323;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      color: #9ba0a8;
+    }
+
+    .change-mode-link {
+      color: #e4e6eb;
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.15s;
+    }
+
+    .change-mode-link:hover {
+      color: #ffffff;
+    }
+
+    /* Сетка карточек */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* minmax(0, 1fr) не дает карточкам распирать сетку */
+        gap: 20px;
+        width: 100%;
+    }
+
+    @media (max-width: 720px) {
+        .cards-grid {
+            grid-template-columns: 1fr;
         }
-    </script>
+    }
+    /* Карточка отзыва */
+    .review-card {
+      position: relative;
+      border-radius: 14px;
+      padding: 18px 20px 20px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .review-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Цветовые темы градиентов карточек (по кругу или из поля gradient/theme в JSON) */
+    .theme-teal {
+      background: linear-gradient(180deg, #4b5f5c 0%, #232b2a 58%, #16181a 100%);
+    }
+
+    .theme-brown {
+      background: linear-gradient(180deg, #695442 0%, #312821 58%, #181716 100%);
+    }
+
+    .theme-slate {
+      background: linear-gradient(180deg, #2d3036 0%, #1d1f23 58%, #141518 100%);
+    }
+
+    .theme-blue {
+      background: linear-gradient(180deg, #38495c 0%, #1f2731 58%, #14161a 100%);
+    }
+
+    /* Бейдж оценки слева сверху */
+    .rating-badge {
+        display: inline-block; /* <- это уберет растягивание во всю ширину */
+        font-size: 13px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        color: #ffffff;
+        background-color: #181a1d;
+    }
+
+    .rating-badge.mid {
+      background-color: #7c756d;
+    }
+
+    .rating-badge.red {
+      background-color: #d92323;
+    }
+
+    /* Контурный силуэт авто по центру */
+    .car-silhouette {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 18px;
+      opacity: 0.35;
+    }
+
+    .car-silhouette svg {
+      width: 170px;
+      height: auto;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Нижняя текстовая часть карточки */
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .car-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .car-excerpt {
+      font-size: 13.5px;
+      color: #c8ccd2;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Чипсы тегов */
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag-pill {
+      background-color: rgba(18, 20, 23, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #dfe2e6;
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background-color: #16171a;
+      border: 1px solid #26282e;
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      color: #9ba0a8;
+      font-size: 14px;
+    }
+  </style>
 </head>
-<body class="bg-pageBg font-sans text-white min-h-screen antialiased">
-
-    <!-- Тонкая верхняя панель управления прототипом (для переключения режимов теста) -->
-    <div class="border-b border-neutral-900 bg-[#0d0d0d]">
-        <div class="max-w-[1040px] mx-auto px-4 h-11 flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2.5">
-                <span class="bg-dromRed text-white font-bold px-2 py-0.5 rounded text-[11px] tracking-wider">ДРОМ</span>
-                <span class="text-neutral-500">Прототип списка отзывов</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="../index.html" class="text-neutral-400 hover:text-white underline transition">Сменить режим</a>
-            </div>
-        </div>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="../index.html" class="logo">ДРОМ</a>
+        <span class="header-subtitle">Список отзывов</span>
+      </div>
+      <a href="../index.html" class="change-mode-link">Сменить режим</a>
     </div>
+  </header>
 
-    <main class="max-w-[1040px] mx-auto px-4 py-8">
+  <main class="container">
+    <div class="cards-grid" id="cardsGrid"></div>
+  </main>
 
-        <section id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-        </section>
+  <script src="../js/tracker.js"></script>
+  <script>
+    const THEMES = ["theme-teal", "theme-brown", "theme-slate", "theme-blue"];
 
-    </main>
+    const CAR_SVG = `
+      <svg viewBox="0 0 200 76">
+        <path d="M18 52 H12 C9 52 8 50 8 47 V39 C8 36 10 34 13 33 L36 30 L58 14 C62 11 67 10 72 10 H126 C132 10 137 12 141 16 L160 31 L184 35 C189 36 192 39 192 44 V49 C192 51 190 52 187 52 H176" />
+        <path d="M56 31 L71 16 H124 L142 31 Z" />
+        <line x1="98" y1="16" x2="98" y2="31" />
+        <line x1="56" y1="52" x2="144" y2="52" />
+        <circle cx="42" cy="52" r="14" />
+        <circle cx="42" cy="52" r="7" />
+        <circle cx="158" cy="52" r="14" />
+        <circle cx="158" cy="52" r="7" />
+      </svg>
+    `;
 
-    <script>
+    const params = new URLSearchParams(window.location.search);
+    const selectedModelId = params.get("model") || localStorage.getItem("drom_selected_model") || "";
+    const viewMode = params.get("mode") || localStorage.getItem("drom_view_mode") || "tags";
 
-        const REVIEWS_JSON = [
-            {
-                id: "lada-niva-1994",
-                carTitle: "Лада Нива Легенд, 1994",
-                rating: "4.7",
-                ratingBg: "bg-black/75",
-                cardBg: "bg-[#4f6461]",
-                hasPhoto: false,
-                excerpt: "В основном 450 тыщ км пробегаэто суровая эксплуатация по лесам, болотам и зимникам. Мотор капиталил дважды, раздатка гудит с завода...",
-                tags: ["Двигатель", "Ходовая", "Зима и расход", "Обслуживание"]
-            },
-            {
-                id: "tank-300-2026",
-                carTitle: "Tank 300, 2026",
-                rating: "3.5",
-                ratingBg: "bg-neutral-500/70",
-                cardBg: "bg-[#6e5641]",
-                hasPhoto: false,
-                excerpt: "Уважаемые автолюбители. Хочу поделиться первыми впечатлениями после 15 000 км пробега. Покупал новым у дилера, до этого владел Prado 150...",
-                tags: ["Покупка", "КПП", "Расход", "Интерьер"]
-            },
-            {
-                id: "geely-vision-x6-2022",
-                carTitle: "Geely Vision X6 Pro, 2022",
-                rating: "4.8",
-                ratingBg: "bg-dromRed",
-                cardBg: "bg-[#25282c]",
-                hasPhoto: false,
-                excerpt: "За руль данного автомобиля я сел 02.08.2026, привезен он был под заказ из Китая автовозом через Уссурийск. По подвеске и вариатору вопросов нет...",
-                tags: ["Покупка", "Комплектация", "Двигатель и КПП", "Ходовые качества"]
-            }
-        ];
+    const cardsGrid = document.getElementById("cardsGrid");
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const mode = urlParams.get('mode') === 'tags' ? 'tags' : 'plain';
+    function getPlainText(review) {
+      if (Array.isArray(review.segments) && review.segments.length > 0) {
+        return review.segments.map((s) => s.text || "").join("");
+      }
+      return review.text || "";
+    }
 
-        const CAR_PLACEHOLDER_SVG = `
-            <svg viewBox="0 0 220 110" class="w-40 h-20 stroke-white/35 fill-none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 72 L18 65 L20 45 L32 42 L42 22 L125 22 L152 40 L195 44 L202 58 L200 72 L182 72" />
-                <path d="M62 72 L144 72" />
-                <circle cx="44" cy="72" r="16" />
-                <circle cx="44" cy="72" r="7" />
-                <circle cx="164" cy="72" r="16" />
-                <circle cx="164" cy="72" r="7" />
-                <path d="M48 27 L82 27 L82 42 L39 42 Z" />
-                <path d="M90 27 L122 27 L142 42 L90 42 Z" />
-                <line x1="16" y1="35" x2="16" y2="52" />
-            </svg>
-        `;
-
-        const grid = document.getElementById('cards-grid');
-
-        REVIEWS_JSON.forEach(item => {
-            const card = document.createElement('article');
-            card.className = `${item.cardBg} rounded-2xl overflow-hidden flex flex-col justify-between min-h-[340px] relative select-none`;
-            card.classList.add('cursor-pointer');
-            card.addEventListener('click', () => {
-                window.location.href = `detail.html?id=${item.id}&mode=${mode}`;
-            });
-            const tagsBlock = (mode === 'tags' && item.tags && item.tags.length > 0)
-                ? `<div class="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-white/15">
-                    ${item.tags.map(tag => `<span class="bg-black/30 text-white/90 text-[11px] px-2 py-0.5 rounded-md">#${tag}</span>`).join('')}
-                   </div>`
-                : '';
-
-            card.innerHTML = `
-                <!-- Верхняя панель с бейджами -->
-                <div class="p-3.5 flex items-center justify-between z-10">
-                    <span class="${item.ratingBg} text-white text-xs font-bold px-2.5 py-1 rounded-lg">
-                        ${item.rating}
-                    </span>
-                </div>
-
-                <!-- Центральный силуэт автомобиля -->
-                <div class="flex-1 flex items-center justify-center py-4">
-                    ${CAR_PLACEHOLDER_SVG}
-                </div>
-
-                <!-- Нижний текстовый блок с градиентом -->
-                <div class="p-4 pt-6 bg-gradient-to-t from-black/60 via-black/25 to-transparent">
-                    <h2 class="text-[16px] font-bold text-white leading-snug mb-1.5">
-                        ${item.carTitle}
-                    </h2>
-                    <p class="text-[13px] text-white/85 leading-snug line-clamp-2">
-                        ${item.excerpt}
-                    </p>
-                    ${tagsBlock}
-                </div>
-            `;
-
-            grid.appendChild(card);
+    function getTags(review) {
+      if (Array.isArray(review.tags) && review.tags.length > 0) {
+        return review.tags;
+      }
+      if (Array.isArray(review.segments)) {
+        const set = new Set();
+        review.segments.forEach((seg) => {
+          (seg.tags || []).forEach((t) => set.add(t));
         });
-    </script>
+        return Array.from(set);
+      }
+      return [];
+    }
+
+    function getBadgeClass(badgeStyle, rating) {
+      if (badgeStyle) return badgeStyle; // можно задать в JSON: "dark" | "mid" | "red"
+      const num = Number(rating);
+      if (num >= 4.8) return "red";
+      if (num < 4.0) return "mid";
+      return "";
+    }
+
+    async function init() {
+      try {
+        const response = await fetch("../reviews.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+
+        const models = Array.isArray(json) ? json : json.models || [];
+        const modelObj = models.find((m) => m.id === selectedModelId) || models[0];
+
+        if (!modelObj) {
+          cardsGrid.innerHTML = `<div class="empty-state">Модель не найдена в <code>reviews.json</code>.</div>`;
+          return;
+        }
+
+        const reviews = Array.isArray(modelObj.reviews) ? modelObj.reviews : [];
+        if (reviews.length === 0) {
+          cardsGrid.innerHTML = `<div class="empty-state">Для выбранной модели пока нет отзывов в <code>reviews.json</code>.</div>`;
+          return;
+        }
+
+        const baseCarName = [modelObj.brand, modelObj.model].filter(Boolean).join(" ");
+
+        cardsGrid.innerHTML = reviews
+          .map((review, index) => {
+            const reviewId = review.id || `rev-${index}`;
+            const detailUrl = `detail.html?model=${encodeURIComponent(modelObj.id)}&review=${encodeURIComponent(reviewId)}&mode=${encodeURIComponent(viewMode)}`;
+
+            // Заголовок карточки: "Модель, Год" (берется из review.carTitle или собирается из модели + года)
+            const cardTitle =
+              review.carTitle ||
+              [baseCarName, review.year || modelObj.year].filter(Boolean).join(", ");
+
+            const excerpt = getPlainText(review);
+            const tags = getTags(review);
+            const themeClass = review.theme || THEMES[index % THEMES.length];
+            const ratingValue = review.rating !== undefined ? Number(review.rating).toFixed(1) : "";
+            const badgeClass = getBadgeClass(review.badgeStyle, review.rating);
+
+            const tagsHtml =
+              viewMode === "tags" && tags.length > 0
+                ? `<div class="tags-row">
+                    ${tags
+                      .map((tag) => {
+                        const label = tag.startsWith("#") ? tag : `#${tag}`;
+                        return `<span class="tag-pill">${label}</span>`;
+                      })
+                      .join("")}
+                  </div>`
+                : "";
+
+            return `
+              <a href="${detailUrl}" class="review-card ${themeClass}">
+                <div>
+                  ${ratingValue ? `<div class="rating-badge ${badgeClass}">${ratingValue}</div>` : ""}
+                  <div class="car-silhouette">${CAR_SVG}</div>
+                </div>
+
+                <div class="card-body">
+                  <div class="car-title">${cardTitle}</div>
+                  <div class="car-excerpt">${excerpt}</div>
+                  ${tagsHtml}
+                </div>
+              </a>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        cardsGrid.innerHTML = `<div class="empty-state">Ошибка загрузки <code>../reviews.json</code>. Откройте проект через локальный сервер (Live Server).</div>`;
+      }
+    }
+
+    init();
+  </script>
+  <script src="../js/feedback.js"></script>
+  <script src="../js/theme.js"></script>
 </body>
 </html>
