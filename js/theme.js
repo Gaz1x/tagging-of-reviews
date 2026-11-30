@@ -31,13 +31,14 @@
       cursor: pointer;
       font-size: 14px;
       line-height: 1;
+      flex-shrink: 0;
       transition: background-color 0.15s, border-color 0.15s;
     }
     .drom-theme-btn:hover {
       background: rgba(128, 128, 128, 0.25);
     }
 
-    /* Плавающая кнопка для index.html, где нет шапки */
+    /* Плавающая кнопка только для index.html, где нет шапки */
     .drom-theme-floating {
       position: fixed;
       top: 16px;
@@ -46,7 +47,7 @@
     }
 
     /* =========================================================
-       СВЕТЛАЯ ТЕМА (в стиле классического десктопного Дрома)
+       СВЕТЛАЯ ТЕМА
        ========================================================= */
     html.theme-light body {
       background-color: #f4f5f7 !important;
@@ -55,40 +56,21 @@
 
     /* Шапка на review.html и detail.html */
     html.theme-light .header,
+    html.theme-light header.sticky,
     html.theme-light .border-b.sticky {
       background-color: #ffffff !important;
       border-color: #e2e5ea !important;
       color: #1a1c20 !important;
     }
     html.theme-light .header-subtitle,
-    html.theme-light .change-mode-link,
-    html.theme-light a[href="../index.html"] {
+    html.theme-light .change-mode-link {
       color: #4b5563 !important;
     }
-    html.theme-light .change-mode-link:hover,
-    html.theme-light a[href="../index.html"]:hover {
+    html.theme-light .change-mode-link:hover {
       color: #111827 !important;
     }
 
-/* Красим в серый ТОЛЬКО правую ссылку "Сменить режим", не трогая логотип слева */
-    html.theme-light .header-subtitle,
-    html.theme-light .change-mode-link,
-    html.theme-light .ux-fb-header-group a[href="../index.html"] {
-      color: #4b5563 !important;
-    }
-    html.theme-light .change-mode-link:hover,
-    html.theme-light .ux-fb-header-group a[href="../index.html"]:hover {
-      color: #111827 !important;
-    }
-
-    /* Любой логотип/бейджик ДРОМ в шапке всегда оставляем белым */
-    html.theme-light .header .logo,
-    html.theme-light .header-left a,
-    html.theme-light #logo-link {
-      color: #ffffff !important;
-    }
-
-    /* Любой логотип/бейджик ДРОМ в шапке всегда оставляем белым (в том числе при наведении) */
+    /* Логотип ДРОМ всегда белый на красном */
     html.theme-light .header .logo,
     html.theme-light .header-left a,
     html.theme-light #logo-link,
@@ -96,8 +78,7 @@
     html.theme-light .header .logo:hover,
     html.theme-light .header-left a:hover,
     html.theme-light #logo-link:hover,
-    html.theme-light .bg-dromRed:hover,
-    html.theme-light .bg-dromRed:focus {
+    html.theme-light .bg-dromRed:hover {
       color: #ffffff !important;
     }
 
@@ -131,6 +112,28 @@
       color: #1a1c20 !important;
     }
 
+    /* Плашка инструкции на review.html */
+    html.theme-light .instruction-banner {
+      background-color: #ffffff !important;
+      border-color: #e2e5ea !important;
+      border-left-color: #d92323 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05) !important;
+    }
+    html.theme-light .instruction-title,
+    html.theme-light .instruction-progress strong {
+      color: #111827 !important;
+    }
+    html.theme-light .instruction-text {
+      color: #4b5563 !important;
+    }
+    html.theme-light .instruction-progress {
+      color: #6b7280 !important;
+    }
+    html.theme-light .feedback-open-btn:disabled {
+      background-color: #e5e7eb !important;
+      color: #9ca3af !important;
+    }
+
     /* Карточки списка отзывов на review.html */
     html.theme-light .review-card {
       border-color: #dcdfe6 !important;
@@ -162,12 +165,20 @@
       border-color: #d5d9e2 !important;
       color: #374151 !important;
     }
+    html.theme-light .viewed-badge {
+      background-color: rgba(22, 163, 74, 0.12) !important;
+      border-color: rgba(22, 163, 74, 0.35) !important;
+      color: #15803d !important;
+    }
 
-    /* Страница детального отзыва detail.html (Tailwind-классы) */
+    /* Страница детального отзыва detail.html (Tailwind-классы + блок задания) */
     html.theme-light #review-title,
     html.theme-light #review-rating,
     html.theme-light dd.text-neutral-200 {
       color: #111827 !important;
+    }
+    html.theme-light #reviewTaskText {
+      color: #1f2937 !important;
     }
     html.theme-light #review-text-body {
       color: #1f2937 !important;
@@ -181,6 +192,7 @@
     html.theme-light #back-link span {
       color: #111827 !important;
     }
+    html.theme-light .bg-\\[\\#16171a\\],
     html.theme-light .bg-\\[\\#18181a\\],
     html.theme-light .bg-\\[\\#242426\\],
     html.theme-light .bg-panelBg {
@@ -204,29 +216,49 @@
       border-color: #d1d5db !important;
     }
 
-    /* Модальное окно ответа на задание */
-    html.theme-light .ux-fb-modal {
-      background: #ffffff !important;
+    /* Модальные окна (ответ на задание и итоговая обратная связь из feedback.js) */
+    html.theme-light .drom-fb-card {
+      background-color: #ffffff !important;
       border-color: #e2e5ea !important;
       color: #1a1c20 !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14) !important;
     }
-    html.theme-light .ux-fb-title,
-    html.theme-light .ux-fb-label {
+    html.theme-light .drom-fb-title,
+    html.theme-light .drom-fb-label {
       color: #111827 !important;
     }
-    html.theme-light .ux-fb-task,
-    html.theme-light .ux-fb-textarea,
-    html.theme-light .ux-fb-rate-btn,
-    html.theme-light .ux-fb-badge,
-    html.theme-light .ux-fb-export,
-    html.theme-light .ux-fb-close {
-      background: #f4f5f7 !important;
-      border-color: #d5d9e2 !important;
-      color: #1f2937 !important;
+    html.theme-light .drom-fb-subtitle {
+      color: #5a606c !important;
     }
-    html.theme-light .ux-fb-rate-btn.active {
-      background: #2b87db !important;
+    html.theme-light .drom-fb-task-box,
+    html.theme-light .drom-fb-option,
+    html.theme-light .drom-fb-textarea,
+    html.theme-light .drom-fb-rate-btn {
+      background-color: #f8f9fa !important;
+      border-color: #dcdfe6 !important;
+      color: #1a1c20 !important;
+    }
+    html.theme-light .drom-fb-task-text {
+      color: #1a1c20 !important;
+    }
+    html.theme-light .drom-fb-option:hover,
+    html.theme-light .drom-fb-rate-btn:hover {
+      background-color: #eef0f4 !important;
+    }
+    html.theme-light .drom-fb-option.selected {
+      background-color: rgba(217, 43, 43, 0.06) !important;
+      border-color: #d92b2b !important;
+    }
+    html.theme-light .drom-fb-rate-btn.active {
+      background-color: #d92b2b !important;
+      border-color: #d92b2b !important;
       color: #ffffff !important;
+    }
+    html.theme-light .drom-fb-close {
+      color: #6b7280 !important;
+    }
+    html.theme-light .drom-fb-close:hover {
+      color: #111827 !important;
     }
   `;
   document.head.appendChild(style);
@@ -250,22 +282,20 @@
       applyTheme(next);
     });
 
-    // Ищем правую группу в шапке (рядом с "Сменить режим")
-    const headerGroup =
-      document.querySelector(".ux-fb-header-group") ||
-      document.querySelector(".change-mode-link")?.parentElement ||
-      document.querySelector('a[href="../index.html"]')?.parentElement;
+    // Ищем контейнер шапки на review.html или detail.html
+    const headerContainer =
+      document.querySelector(".header-inner") ||
+      document.querySelector("header > div");
 
-    if (headerGroup) {
-      headerGroup.appendChild(themeBtn);
+    if (headerContainer) {
+      headerContainer.appendChild(themeBtn);
     } else {
-      // Для index.html ставим аккуратную кнопку в правом верхнем углу
+      // Для index.html ставим кнопку в правом верхнем углу
       themeBtn.classList.add("drom-theme-floating");
       document.body.appendChild(themeBtn);
     }
   }
 
-  // Применяем тему сразу при загрузке скрипта, чтобы не было мигания
   applyTheme(getSavedTheme());
 
   if (document.readyState === "loading") {

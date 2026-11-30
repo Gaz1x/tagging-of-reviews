@@ -1,105 +1,188 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyZM0jb6cnIFrWzz4LHBT4QWDgLzetRdEiWNuE_qddO1YzFrj6kq4FzMVXTg2hXzGb5ww/exec';
-const STORAGE_KEY = 'drom_ux_test_session';
+(function () {
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw-DT8H4sWsQAlKdViBYKUbMqphjq2n3dL3dHtvJKWXoaTW1DeywdzPHjAdzUHR4S-b_Q/exec';
+    const SESSION_KEY = 'drom_paired_ux_session';
 
-const DromTracker = {
-    // Получить текущую сессию из sessionStorage
-    getSession() {
-        const raw = sessionStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-    },
-
-    // Сохранить сессию
-    saveSession(session) {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    },
-
-    // 1. Старт теста (вызывать при нажатии "Перейти к отзывам" на index.html)
-    startSession(mode) {
-        const now = Date.now();
-        const session = {
-            mode: mode,
-            device: window.innerWidth < 1024 ? 'mobile' : 'desktop',
-            startTimestamp: now,
-            startTime: new Date(now).toLocaleString('ru-RU'),
-            viewedReviews: [], // массив ID отзывов
-            clickedTags: [],   // массив названий тегов
-            ctrlFCount: 0
-        };
-        this.saveSession(session);
-    },
-
-    // 2. Фиксация открытия отзыва (вызывать при загрузке detail.html)
-    trackReviewView(reviewId) {
-        const session = this.getSession();
-        if (!session || !reviewId) return;
-        session.viewedReviews.push(reviewId);
-        this.saveSession(session);
-    },
-
-    // 3. Фиксация клика по тегу (вызывать в scrollToAndHighlight)
-    trackTagClick(tagName) {
-        const session = this.getSession();
-        if (!session || !tagName) return;
-        session.clickedTags.push(tagName);
-        this.saveSession(session);
-    },
-
-    // 4. Фиксация нажатий Ctrl+F / Cmd+F (запускается автоматически на всех страницах)
-    initCtrlFListener() {
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.code === 'KeyF') {
-                const session = this.getSession();
-                if (!session) return;
-                session.ctrlFCount += 1;
-                this.saveSession(session);
-            }
-        });
-    },
-
-    // 5. Финальная отправка в Google Таблицу (вызывать при нажатии "Ответить на задание")
-    async submitResult({ taskAnswer, convenienceScore, feedbackComment }) {
-        const session = this.getSession() || {
-            mode: new URLSearchParams(window.location.search).get('mode') || 'unknown',
-            device: window.innerWidth < 1024 ? 'mobile' : 'desktop',
-            startTimestamp: Date.now(),
-            startTime: new Date().toLocaleString('ru-RU'),
-            viewedReviews: [],
+    function createEmptyReviewStats() {
+        return {
+            reviewId: '',
+            openedAt: null,
+            answeredAt: null,
+            durationSec: 0,
+            ctrlFCount: 0,
             clickedTags: [],
-            ctrlFCount: 0
+            correctCount: 0,
+            totalQuestions: 0,
+            answersSummary: ''
         };
-
-        const endTimestamp = Date.now();
-        const durationSec = Math.max(1, Math.round((endTimestamp - session.startTimestamp) / 1000));
-
-        const payload = {
-            mode: session.mode,
-            device: session.device,
-            startTime: session.startTime,
-            endTime: new Date(endTimestamp).toLocaleString('ru-RU'),
-            durationSec: durationSec,
-            viewedReviewsCount: session.viewedReviews.length,
-            viewedReviewsList: session.viewedReviews.join(', '),
-            tagClicksCount: session.clickedTags.length,
-            clickedTagsList: session.clickedTags.join(', '),
-            ctrlFCount: session.ctrlFCount,
-            taskAnswer: taskAnswer,
-            convenienceScore: convenienceScore,
-            feedbackComment: feedbackComment
-        };
-
-        await fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-        });
-
-        // Очищаем сессию после успешной отправки
-        sessionStorage.removeItem(STORAGE_KEY);
     }
-};
 
-window.DromTracker = DromTracker;
+    const DromTracker = {
+        activeMode: null,
 
-// Автоматически включаем отслеживание Ctrl+F на любой странице, где подключен скрипт
-DromTracker.initCtrlFListener();
+        getSession() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        },
+
+        saveSession(session) {
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        },
+
+        startSession(modelId) {
+            const now = Date.now();
+            const session = {
+                sessionId: `sess_${now}`,
+                modelId: modelId,
+                device: window.innerWidth < 1024 ? 'mobile' : 'desktop',
+                startedAt: now,
+                finalFeedback: {
+                    preferredFormat: '',
+                    convenienceScore: '',
+                    feedbackComment: ''
+                },
+                plain: createEmptyReviewStats(),
+                tags: createEmptyReviewStats()
+            };
+            this.saveSession(session);
+        },
+
+        enterReview(modelId, reviewId, mode) {
+            let session = this.getSession();
+            if (!session || session.modelId !== modelId) {
+                this.startSession(modelId);
+                session = this.getSession();
+            }
+
+            const bucketKey = mode === 'tags' ? 'tags' : 'plain';
+            this.activeMode = bucketKey;
+
+            const bucket = session[bucketKey];
+            bucket.reviewId = reviewId;
+            if (!bucket.openedAt) {
+                bucket.openedAt = Date.now();
+            }
+            this.saveSession(session);
+        },
+
+        trackTagClick(tagName) {
+            const session = this.getSession();
+            if (!session || !tagName) return;
+            session.tags.clickedTags.push(tagName);
+            this.saveSession(session);
+        },
+
+        initCtrlFListener() {
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.code === 'KeyF') {
+                    const session = this.getSession();
+                    if (!session || !this.activeMode) return;
+                    session[this.activeMode].ctrlFCount += 1;
+                    this.saveSession(session);
+                }
+            });
+        },
+
+        recordQuizResult(mode, questions, userAnswersMap) {
+            const session = this.getSession();
+            if (!session) return;
+
+            const bucketKey = mode === 'tags' ? 'tags' : 'plain';
+            const bucket = session[bucketKey];
+            const now = Date.now();
+
+            bucket.answeredAt = now;
+            if (bucket.openedAt) {
+                bucket.durationSec = Math.max(1, Math.round((now - bucket.openedAt) / 1000));
+            }
+
+            let correct = 0;
+            const summaryParts = [];
+
+            (questions || []).forEach((q, idx) => {
+                const chosen = userAnswersMap[q.id] || '';
+                const isRight = q.correctOption ? chosen === q.correctOption : null;
+                if (isRight === true) correct += 1;
+
+                const mark = isRight === true ? '✓' : (isRight === false ? '✗' : '');
+                summaryParts.push(`В${idx + 1}: ${chosen} ${mark}`.trim());
+            });
+
+            bucket.correctCount = correct;
+            bucket.totalQuestions = (questions || []).length;
+            bucket.answersSummary = summaryParts.join(' | ');
+
+            this.saveSession(session);
+        },
+
+        buildPayload(session) {
+            const now = Date.now();
+            const totalDurationSec = Math.max(1, Math.round((now - session.startedAt) / 1000));
+            const fb = session.finalFeedback || {};
+
+            return {
+                sessionId: session.sessionId,
+                finishedAt: new Date(now).toLocaleString('ru-RU'),
+                device: session.device,
+                modelId: session.modelId,
+                totalDurationSec: totalDurationSec,
+
+                plainDurationSec: session.plain.durationSec,
+                plainCtrlFCount: session.plain.ctrlFCount,
+                plainScore: session.plain.totalQuestions
+                    ? `${session.plain.correctCount} из ${session.plain.totalQuestions}`
+                    : '',
+                plainAnswersText: session.plain.answersSummary,
+
+                tagsDurationSec: session.tags.durationSec,
+                tagsCtrlFCount: session.tags.ctrlFCount,
+                tagClicksCount: session.tags.clickedTags.length,
+                clickedTagsList: session.tags.clickedTags.join(', '),
+                tagsScore: session.tags.totalQuestions
+                    ? `${session.tags.correctCount} из ${session.tags.totalQuestions}`
+                    : '',
+                tagsAnswersText: session.tags.answersSummary,
+
+                preferredFormat: fb.preferredFormat || '',
+                convenienceScore: fb.convenienceScore || '',
+                feedbackComment: fb.feedbackComment || ''
+            };
+        },
+
+        // Тихая фоновая синхронизация (вызывается сразу после ответа на любой квиз)
+        async syncSession() {
+            const session = this.getSession();
+            if (!session) return;
+
+            const payload = this.buildPayload(session);
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                keepalive: true, // гарантирует отправку, даже если пользователь сразу уйдёт со страницы
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+        },
+
+        // Финальная отправка с данными анкеты обратной связи
+        async submitFinalSession({ preferredFormat, convenienceScore, feedbackComment }) {
+            const session = this.getSession();
+            if (!session) throw new Error('Сессия не найдена');
+
+            session.finalFeedback = {
+                preferredFormat,
+                convenienceScore,
+                feedbackComment
+            };
+            this.saveSession(session);
+
+            await this.syncSession();
+        }
+    };
+
+    window.DromTracker = DromTracker;
+    DromTracker.initCtrlFListener();
+})();

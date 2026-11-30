@@ -28,7 +28,7 @@
       border-radius: 12px;
       padding: 32px;
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
@@ -54,37 +54,12 @@
     .subtitle {
       font-size: 14px;
       color: #999999;
-      margin-bottom: 22px;
-      line-height: 1.4;
-    }
-
-    .task-box {
-      background-color: #262626;
-      border: 1px solid #383838;
-      border-left: 3px solid #d92b2b;
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 22px;
-    }
-
-    .task-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: #d92b2b;
-      margin-bottom: 6px;
-    }
-
-    .task-text {
-      font-size: 13.5px;
-      color: #e6e6e6;
+      margin-bottom: 24px;
       line-height: 1.45;
     }
 
     .field-group {
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .field-label {
@@ -111,61 +86,9 @@
       border-color: #d92b2b;
     }
 
-    .radio-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .radio-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px 14px;
-      background-color: #262626;
-      border: 1px solid #383838;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-
-    .radio-option:hover {
-      background-color: #2b2b2b;
-    }
-
-    .radio-option.selected {
-      border-color: #d92b2b;
-      background-color: rgba(217, 43, 43, 0.08);
-    }
-
-    .radio-option input[type="radio"] {
-      margin-top: 3px;
-      accent-color: #d92b2b;
-      cursor: pointer;
-    }
-
-    .option-text {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .option-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .option-desc {
-      font-size: 12px;
-      color: #999999;
-      line-height: 1.35;
-    }
-
     .submit-btn {
       width: 100%;
       padding: 13px;
-      margin-top: 8px;
       background-color: #d92b2b;
       color: #ffffff;
       border: none;
@@ -203,7 +126,7 @@
   <div class="card">
     <div class="logo">ДРОМ</div>
     <h1>Тестирование отзывов</h1>
-    <p class="subtitle">Выберите модель автомобиля и формат отображения, затем выполните сценарий ниже.</p>
+    <p class="subtitle">Выберите модель автомобиля, чтобы перейти к чтению отзывов владельцев и выполнению заданий.</p>
 
     <div class="error-banner" id="errorBanner"></div>
 
@@ -214,88 +137,14 @@
       </select>
     </div>
 
-    <div class="task-box">
-      <span class="task-label">Ваше задание</span>
-      <p class="task-text" id="taskText">Загрузка задания...</p>
-    </div>
-
-    <div class="field-group">
-      <span class="field-label">Тип отображения</span>
-      <div class="radio-group" id="modeGroup"></div>
-    </div>
-
     <button class="submit-btn" id="startBtn" disabled>Перейти к отзывам</button>
   </div>
+
   <script src="js/tracker.js"></script>
   <script>
-    const DEFAULT_MODES = [
-      {
-        id: "tags",
-        title: "С навигацией по тегам",
-        description: "Якорные теги по темам и подсветка фрагментов",
-        default: true
-      },
-      {
-        id: "plain",
-        title: "Обычный текст",
-        description: "Классический вид отзыва без разметки"
-      }
-    ];
-
     const modelSelect = document.getElementById("modelSelect");
-    const taskText = document.getElementById("taskText");
-    const modeGroup = document.getElementById("modeGroup");
     const startBtn = document.getElementById("startBtn");
     const errorBanner = document.getElementById("errorBanner");
-
-    let appData = { models: [], modes: DEFAULT_MODES, defaultTask: "" };
-
-    function renderModes(modes) {
-      const savedMode = localStorage.getItem("drom_view_mode");
-      const activeModeId =
-        savedMode && modes.some((m) => m.id === savedMode)
-          ? savedMode
-          : (modes.find((m) => m.default) || modes[0]).id;
-
-      modeGroup.innerHTML = modes
-        .map((mode) => {
-          const isChecked = mode.id === activeModeId;
-          return `
-            <label class="radio-option ${isChecked ? "selected" : ""}">
-              <input type="radio" name="viewMode" value="${mode.id}" ${isChecked ? "checked" : ""} />
-              <div class="option-text">
-                <span class="option-title">${mode.title}</span>
-                <span class="option-desc">${mode.description || ""}</span>
-              </div>
-            </label>
-          `;
-        })
-        .join("");
-
-      modeGroup.querySelectorAll('input[name="viewMode"]').forEach((radio) => {
-        radio.addEventListener("change", () => {
-          modeGroup.querySelectorAll(".radio-option").forEach((opt) => opt.classList.remove("selected"));
-          radio.closest(".radio-option").classList.add("selected");
-        });
-      });
-    }
-
-    function updateTask(modelId) {
-      const modelObj = appData.models.find((m) => m.id === modelId);
-      if (!modelObj) return;
-
-      if (modelObj.task) {
-        taskText.textContent = modelObj.task;
-        return;
-      }
-
-      if (appData.defaultTask) {
-        taskText.textContent = appData.defaultTask.replace("{car}", `${modelObj.brand} ${modelObj.model}`);
-        return;
-      }
-
-      taskText.textContent = `Вы рассматриваете покупку ${modelObj.brand} ${modelObj.model} и хотите составить объективное мнение о его надежности, комфорте и слабых местах в реальной эксплуатации. Изучите отзывы владельцев и решите, стоит ли рассматривать эту модель.`;
-    }
 
     function renderModels(models) {
       if (!models || models.length === 0) {
@@ -307,7 +156,7 @@
 
       modelSelect.innerHTML = models
         .map((m) => {
-          const count = Array.isArray(m.reviews) ? m.reviews.length : 0;
+          const count = Array.isArray(m.reviews) ? Math.min(m.reviews.length, 2) : 0;
           const label = [m.brand, m.model].filter(Boolean).join(" ") || m.id;
           return `<option value="${m.id}">${label} (${count} отз.)</option>`;
         })
@@ -320,53 +169,26 @@
 
       modelSelect.disabled = false;
       startBtn.disabled = false;
-      updateTask(modelSelect.value);
     }
 
     async function init() {
       try {
         const response = await fetch("./reviews.json", { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const json = await response.json();
-
-        // Поддержка как формата { models: [...] }, так и корневого массива [...]
         const models = Array.isArray(json) ? json : json.models || [];
-        const modes = Array.isArray(json.modes) && json.modes.length > 0 ? json.modes : DEFAULT_MODES;
-        const defaultTask = json.defaultTask || "";
-
-        appData = { models, modes, defaultTask };
-
-        renderModes(modes);
         renderModels(models);
       } catch (err) {
-        renderModes(DEFAULT_MODES);
         errorBanner.style.display = "block";
         errorBanner.innerHTML =
           "Не удалось загрузить <b>reviews.json</b>. Убедитесь, что проект открыт через локальный сервер (например, Live Server в VS Code), а файл <code>reviews.json</code> валиден.";
-        taskText.textContent = "Ожидание загрузки данных из reviews.json...";
       }
     }
 
-    modelSelect.addEventListener("change", () => {
-      updateTask(modelSelect.value);
-    });
-
     startBtn.addEventListener("click", () => {
       const selectedModel = modelSelect.value;
-      const checkedRadio = modeGroup.querySelector('input[name="viewMode"]:checked');
-      const selectedMode = checkedRadio ? checkedRadio.value : "tags";
-
       localStorage.setItem("drom_selected_model", selectedModel);
-      localStorage.setItem("drom_view_mode", selectedMode);
-      localStorage.setItem("drom_user_task", taskText.textContent);
-
-      if (window.DromTracker) {
-        DromTracker.startSession(selectedMode);
-      }
-
-      window.location.href = `pages/review.html?model=${encodeURIComponent(selectedModel)}&mode=${encodeURIComponent(selectedMode)}`;
+      window.location.href = `pages/review.html?model=${encodeURIComponent(selectedModel)}`;
     });
 
     init();

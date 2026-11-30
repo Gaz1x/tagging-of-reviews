@@ -27,7 +27,6 @@
         }
     </script>
     <style>
-        /* Мягкая подсветка фрагмента в сплошном тексте при переходе по тегу */
         @keyframes textHighlight {
             0% {
                 background-color: rgba(219, 29, 36, 0.38);
@@ -46,26 +45,15 @@
             border-radius: 4px;
             animation: textHighlight 2.2s ease-out forwards;
         }
-        /* Аккуратный тонкий скроллбар для мобильной ленты тегов */
-        .tags-scroll::-webkit-scrollbar {
-            height: 3px;
-        }
-        .tags-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .tags-scroll::-webkit-scrollbar-thumb {
-            background: #3f3f46;
-            border-radius: 9999px;
-        }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-pageBg font-sans text-white min-h-screen antialiased">
 
-<!-- ШАПКА detail.html -->
-    <div class="border-b border-neutral-800 bg-[#121316] sticky top-0 z-30">
-        <div class="max-w-[1040px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-2 text-xs">
+    <!-- ЧИСТАЯ ШАПКА detail.html -->
+    <header class="border-b border-neutral-800 bg-[#121316] sticky top-0 z-30">
+        <div class="max-w-[1040px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <a href="review.html" id="logo-link" class="bg-dromRed text-white font-bold px-2 sm:px-2.5 py-1 rounded text-[11px] tracking-wider">
                     ДРОМ
@@ -77,17 +65,29 @@
                     <span class="sm:hidden">Отзывы</span>
                 </a>
             </div>
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <a href="../index.html" class="text-neutral-400 hover:text-white underline underline-offset-4 whitespace-nowrap text-xs transition">
-                    <span class="hidden sm:inline">Сменить режим</span>
-                    <span class="sm:hidden">Режим</span>
-                </a>
-            </div>
+            <!-- Сюда theme.js автоматически добавит кнопку переключения темы -->
         </div>
-    </div>
+    </header>
 
     <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
     <main class="max-w-[1040px] mx-auto px-4 py-5 sm:py-7">
+
+<!-- БЛОК С ЗАДАНИЕМ И КНОПКОЙ ОТВЕТА -->
+        <section class="bg-[#16171a] border border-neutral-800 border-l-[3px] border-l-dromRed rounded-xl p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="min-w-0">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-dromRed mb-1">
+                    Ваше задание
+                </div>
+                <p id="reviewTaskText" class="text-[13.5px] sm:text-sm text-neutral-200 leading-relaxed">
+                    Загрузка задания...
+                </p>
+            </div>
+
+            <button type="button" id="openTaskQuizBtn"
+                    class="shrink-0 bg-dromRed hover:bg-[#b8181e] text-white font-semibold px-4 py-2.5 rounded-lg text-xs sm:text-[13px] whitespace-nowrap transition">
+                Ответить на задание
+            </button>
+        </section>
 
         <!-- Хлебные крошки -->
         <nav class="flex items-center gap-1.5 text-[11px] text-blue-400 whitespace-nowrap overflow-x-auto no-scrollbar mb-3">
@@ -109,12 +109,10 @@
 
             <!-- ЛЕВАЯ КОЛОНКА: ОТЗЫВ -->
             <div class="lg:col-span-8">
-                <!-- Заголовок -->
                 <h1 id="review-title" class="text-[24px] sm:text-[28px] font-bold text-white leading-tight mb-3">
                     Загрузка отзыва...
                 </h1>
 
-                <!-- Автор и просмотры -->
                 <div class="text-xs text-neutral-400 space-y-1 mb-4">
                     <div id="review-author"></div>
                     <div class="flex items-center gap-1.5">
@@ -178,52 +176,68 @@
                     </div>
                 </div>
 
-                <!-- МОБИЛЬНАЯ ПАНЕЛЬ ТЕГОВ:
-                     Стоит после характеристик авто. Когда доезжает до верха экрана (top-11), прилипает сверху.
-                     Горизонтальный скролл влево-вправо (overflow-x-auto) -->
+                <!-- МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОГО ПЕРЕХОДА -->
                 <div id="mobile-tags-bar"
-                    class="hidden lg:hidden sticky top-11 z-20 bg-pageBg/95 backdrop-blur border-y border-neutral-800/90 -mx-4 px-4 py-2.5 mb-4">
-                    <div id="mobile-tags-list"
-                        class="no-scrollbar flex items-center gap-2 overflow-x-auto touch-pan-x">
-                        <!-- Чипсы рендерятся из JS -->
+                    class="hidden lg:hidden sticky top-12 z-20 bg-[#0d0e10]/95 backdrop-blur border-y border-neutral-800 -mx-4 px-4 py-2.5 mb-4 shadow-lg shadow-black/40">
+                    <div class="flex items-center gap-2">
+                        <span class="shrink-0 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+                            Перейти:
+                        </span>
+                        <div class="relative flex-1 min-w-0">
+                            <div id="mobile-tags-list"
+                                class="no-scrollbar flex items-center gap-2 overflow-x-auto touch-pan-x pr-6">
+                            </div>
+                            <!-- Лёгкое затухание справа как намёк, что ленту можно свайпать -->
+                            <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-[#0d0e10] to-transparent"></div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- СПЛОШНОЙ ТЕКСТ ОТЗЫВА -->
                 <article id="review-text-body" class="text-[15px] leading-[1.72] text-neutral-200 space-y-5 pt-2 border-t border-neutral-900">
-                    <!-- Параграфы и спаны рендерятся из JSON -->
                 </article>
             </div>
 
-            <!-- ПРАВАЯ КОЛОНКА: КЛАССИЧЕСКИЙ СПИСОК ТЕГОВ (Desktop, только при mode=tags) -->
+            <!-- ПРАВАЯ КОЛОНКА: НАВИГАЦИЯ ПО ТЕМАМ (Desktop) -->
             <aside id="desktop-tags-box" class="hidden lg:block lg:col-span-4 sticky top-16">
                 <div class="bg-panelBg border border-neutral-800 rounded-2xl p-4">
-                    <div class="text-xs font-semibold uppercase tracking-wider text-neutral-400 pb-2.5 mb-2.5 border-b border-neutral-800">
-                        Теги в тексте
+                    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-neutral-800">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-neutral-300">
+                            Быстрый переход по тексту
+                        </span>
+                        <!-- <span class="text-[11px] text-dromRed font-medium">↓</span> -->
                     </div>
 
-                    <nav id="desktop-tags-list" class="space-y-1">
-                        <!-- Кнопки-якоря -->
+                    <nav id="desktop-tags-list" class="space-y-1.5">
                     </nav>
                 </div>
             </aside>
 
         </div>
     </main>
-    <script src="../js/tracker.js"></script>
+
+<script src="../js/tracker.js"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
         const modelId = params.get('model') || localStorage.getItem('drom_selected_model') || '';
         const reviewId = params.get('review') || '';
-        const mode = (params.get('mode') || localStorage.getItem('drom_view_mode')) === 'tags' ? 'tags' : 'plain';
-        const initialTag = params.get('tag') || '';
 
-        // Настройка ссылок возврата с сохранением выбранной модели и режима
-        const listUrl = `review.html?model=${encodeURIComponent(modelId)}&mode=${encodeURIComponent(mode)}`;
+        const listUrl = `review.html?model=${encodeURIComponent(modelId)}`;
         ['logo-link', 'back-link', 'crumb-home', 'crumb-reviews', 'crumb-brand', 'crumb-model'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.href = listUrl;
         });
+
+        function markReviewAsViewed(mId, rId) {
+            try {
+                const key = `drom_viewed_${mId}`;
+                const arr = JSON.parse(localStorage.getItem(key) || '[]');
+                if (!arr.includes(rId)) {
+                    arr.push(rId);
+                    localStorage.setItem(key, JSON.stringify(arr));
+                }
+            } catch (e) {}
+        }
 
         function buildSpecsArray(modelObj, review) {
             if (Array.isArray(review.specsList)) return review.specsList;
@@ -244,12 +258,10 @@
         }
 
         function normalizeParagraphs(review) {
-            // 1. Поддержка формата paragraphs: [ [ { id, tags, text }, ... ], ... ]
             if (Array.isArray(review.paragraphs) && review.paragraphs.length > 0) {
                 return review.paragraphs;
             }
 
-            // 2. Поддержка плоского массива segments из reviews.json (разбиваем на логические абзацы по 2 сегмента для комфортного чтения)
             if (Array.isArray(review.segments) && review.segments.length > 0) {
                 const grouped = [];
                 for (let i = 0; i < review.segments.length; i += 2) {
@@ -263,7 +275,6 @@
                 return grouped;
             }
 
-            // 3. Фолбэк, если в JSON указан только сплошной text
             if (review.text) {
                 return [[{ id: 'frag-0', tags: [], text: review.text }]];
             }
@@ -271,10 +282,17 @@
             return [];
         }
 
-        // Якорный скролл + временная подсветка всех фрагментов выбранного тега
+        function highlightActiveButton(clickedBtn) {
+            document.querySelectorAll('.tag-jump-btn').forEach(btn => {
+                btn.classList.remove('!border-dromRed', '!bg-dromRed/15');
+            });
+            clickedBtn.classList.add('!border-dromRed', '!bg-dromRed/15');
+        }
+
         function scrollToAndHighlightTag(tagName) {
             const cleanTag = tagName.replace(/^#/, '');
 
+            // Записываем клик по тегу в трекер
             if (window.DromTracker) {
                 DromTracker.trackTagClick(cleanTag);
             }
@@ -310,17 +328,40 @@
                     return;
                 }
 
-                const reviews = Array.isArray(modelObj.reviews) ? modelObj.reviews : [];
-                const review = reviews.find((r, idx) => (r.id || `rev-${idx}`) === reviewId) || reviews[0];
+                const reviews = (Array.isArray(modelObj.reviews) ? modelObj.reviews : []).slice(0, 2);
+                const reviewIndex = reviews.findIndex((r, idx) => (r.id || `rev-${idx}`) === reviewId);
+                const idx = reviewIndex >= 0 ? reviewIndex : 0;
+                const review = reviews[idx];
 
                 if (!review) {
                     document.getElementById('review-title').textContent = 'Отзыв не найден';
                     return;
                 }
 
+                const currentReviewId = review.id || `rev-${idx}`;
+                // Первый отзыв всегда без разметки (plain), второй с разметкой (tags)
+                const mode = review.mode || (idx === 0 ? 'plain' : 'tags');
+
+                // Запускаем таймер и переключаем активный режим трекера
                 if (window.DromTracker) {
-                    DromTracker.trackReviewView(review.id || reviewId);
+                    DromTracker.enterReview(modelObj.id, currentReviewId, mode);
                 }
+
+                // Фиксируем просмотр этого отзыва в localStorage для разблокировки обратной связи на review.html
+                markReviewAsViewed(modelObj.id, currentReviewId);
+
+                // Передаём данные текущего отзыва и вопросов в модуль feedback.js
+                window.CURRENT_REVIEW_CONTEXT = {
+                    modelId: modelObj.id,
+                    reviewId: currentReviewId,
+                    mode: mode,
+                    task: review.task || 'Изучите отзыв и ответьте на вопросы ниже.',
+                    questions: Array.isArray(review.questions) ? review.questions : []
+                };
+                document.dispatchEvent(new CustomEvent('drom:reviewLoaded', { detail: window.CURRENT_REVIEW_CONTEXT }));
+
+                // Отображаем полный текст задания в отдельной карточке
+                document.getElementById('reviewTaskText').textContent = window.CURRENT_REVIEW_CONTEXT.task;
 
                 const brand = modelObj.brand || '';
                 const model = modelObj.model || '';
@@ -328,7 +369,6 @@
                 const year = review.year || modelObj.year || '';
                 const displayCarTitle = [fullCarName, year].filter(Boolean).join(' ');
 
-                // Заголовки и хлебные крошки
                 const mainTitle = review.title || `${displayCarTitle} — отзыв владельца`;
                 document.title = `${mainTitle} — Дром`;
                 document.getElementById('review-title').textContent = mainTitle;
@@ -343,7 +383,6 @@
                 }
                 document.getElementById('breadcrumb-title').textContent = `Отзыв автовладельца ${displayCarTitle}`;
 
-                // Метаданные автора, просмотров и рейтинга
                 const authorParts = [review.author, review.city, review.date].filter(Boolean);
                 document.getElementById('review-author').textContent = authorParts.join(' • ');
                 if (review.views) document.getElementById('review-views').textContent = review.views;
@@ -352,7 +391,6 @@
                     document.getElementById('review-rating').textContent = Number(review.rating).toFixed(1);
                 }
 
-                // Характеристики
                 document.getElementById('specs-header').textContent = `Характеристики ${fullCarName}`;
                 const specsList = document.getElementById('specs-list');
                 specsList.innerHTML = '';
@@ -366,7 +404,6 @@
                     specsList.appendChild(row);
                 });
 
-                // Рендер сплошного текста и сбор уникальных тегов в порядке появления в тексте
                 const textBody = document.getElementById('review-text-body');
                 textBody.innerHTML = '';
                 const uniqueTags = [];
@@ -379,7 +416,7 @@
                         const span = document.createElement('span');
                         span.id = fragment.id;
                         span.textContent = fragment.text;
-                        span.className = 'scroll-mt-32 transition-colors';
+                        span.className = 'scroll-mt-36 transition-colors';
 
                         const cleanFragTags = (fragment.tags || []).map(t => t.replace(/^#/, ''));
                         span.dataset.tags = JSON.stringify(cleanFragTags);
@@ -395,7 +432,6 @@
                     textBody.appendChild(p);
                 });
 
-                // Если в segments тегов не было, берем верхнеуровневый массив review.tags
                 if (uniqueTags.length === 0 && Array.isArray(review.tags)) {
                     review.tags.forEach(t => {
                         const clean = t.replace(/^#/, '');
@@ -406,7 +442,6 @@
                     });
                 }
 
-                // Отрисовка панели тегов в режиме mode=tags
                 const desktopBox = document.getElementById('desktop-tags-box');
                 const mobileBar = document.getElementById('mobile-tags-bar');
 
@@ -422,23 +457,28 @@
                     uniqueTags.forEach(tagName => {
                         const dBtn = document.createElement('button');
                         dBtn.type = 'button';
-                        dBtn.textContent = tagName;
-                        dBtn.className = 'w-full text-left px-3 py-2 rounded-lg text-sm text-neutral-300 hover:bg-[#28282b] hover:text-white active:text-dromRed transition';
-                        dBtn.addEventListener('click', () => scrollToAndHighlightTag(tagName));
+                        dBtn.className = 'tag-jump-btn group w-full flex items-center justify-between gap-2 text-left px-3 py-2.5 rounded-xl text-sm bg-[#242428] hover:bg-[#2e2e34] border border-neutral-700/70 hover:border-dromRed/60 text-neutral-100 transition cursor-pointer';
+                        dBtn.innerHTML = `
+                            <span class="truncate font-medium">${tagName}</span>
+                        `;
+                        dBtn.addEventListener('click', () => {
+                            highlightActiveButton(dBtn);
+                            scrollToAndHighlightTag(tagName);
+                        });
                         desktopList.appendChild(dBtn);
 
                         const mBtn = document.createElement('button');
                         mBtn.type = 'button';
-                        mBtn.textContent = `#${tagName}`;
-                        mBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-[#242426] hover:bg-[#2f2f33] active:bg-dromRed active:text-white text-neutral-200 border border-neutral-800 transition';
-                        mBtn.addEventListener('click', () => scrollToAndHighlightTag(tagName));
+                        mBtn.className = 'tag-jump-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#242428] active:scale-95 text-white border border-neutral-700 shadow-sm transition cursor-pointer';
+                        mBtn.innerHTML = `
+                            <span>${tagName}</span>
+                        `;
+                        mBtn.addEventListener('click', () => {
+                            highlightActiveButton(mBtn);
+                            scrollToAndHighlightTag(tagName);
+                        });
                         mobileList.appendChild(mBtn);
                     });
-
-                    // Если пришли по клику на тег из списка отзывов (?tag=...), плавно прокручиваем и подсвечиваем его
-                    if (initialTag) {
-                        setTimeout(() => scrollToAndHighlightTag(initialTag), 150);
-                    }
                 } else {
                     desktopBox.classList.add('lg:hidden');
                     mobileBar.classList.add('hidden');

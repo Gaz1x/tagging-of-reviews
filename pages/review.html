@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ДРОМ — Прототип списка отзывов</title>
+  <title>ДРОМ — Список отзывов</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,7 +18,7 @@
       min-height: 100vh;
     }
 
-    /* Шапка 1-в-1 как на скриншоте */
+    /* Шапка */
     .header {
       background-color: #16171a;
       border-bottom: 1px solid #24262b;
@@ -31,16 +31,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .change-mode-link {
-      color: #e4e6eb;
-      font-size: 12.5px;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      white-space: nowrap;
-      transition: color 0.15s;
+      gap: 12px;
     }
 
     .header-left {
@@ -66,10 +57,12 @@
     }
 
     .change-mode-link {
+      margin-left: auto;
       color: #e4e6eb;
       font-size: 13px;
       text-decoration: underline;
       text-underline-offset: 3px;
+      white-space: nowrap;
       transition: color 0.15s;
     }
 
@@ -77,25 +70,101 @@
       color: #ffffff;
     }
 
-    /* Сетка карточек */
+    /* Основной контейнер */
     .container {
       max-width: 980px;
       margin: 0 auto;
-      padding: 28px 24px 48px;
+      padding: 24px 24px 48px;
     }
 
-    .cards-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr)); /* minmax(0, 1fr) не дает карточкам распирать сетку */
-        gap: 20px;
-        width: 100%;
+    /* Блок инструкции и кнопка обратной связи */
+    .instruction-banner {
+      background-color: #16171a;
+      border: 1px solid #26282e;
+      border-left: 3px solid #d92323;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
     }
 
     @media (max-width: 720px) {
-        .cards-grid {
-            grid-template-columns: 1fr;
-        }
+      .instruction-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
     }
+
+    .instruction-content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .instruction-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .instruction-text {
+      font-size: 13.5px;
+      color: #b4b9c2;
+      line-height: 1.45;
+    }
+
+    .instruction-progress {
+      font-size: 12px;
+      color: #8b919c;
+      margin-top: 2px;
+    }
+
+    .instruction-progress strong {
+      color: #ffffff;
+    }
+
+    .feedback-open-btn {
+      flex-shrink: 0;
+      background-color: #d92323;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .feedback-open-btn:hover:not(:disabled) {
+      background-color: #b81d1d;
+    }
+
+    .feedback-open-btn:disabled {
+      background-color: #26282e;
+      color: #6c727d;
+      cursor: not-allowed;
+    }
+
+    /* Сетка карточек */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Карточка отзыва */
     .review-card {
       position: relative;
@@ -118,7 +187,6 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
 
-    /* Цветовые темы градиентов карточек (по кругу или из поля gradient/theme в JSON) */
     .theme-teal {
       background: linear-gradient(180deg, #4b5f5c 0%, #232b2a 58%, #16181a 100%);
     }
@@ -135,15 +203,21 @@
       background: linear-gradient(180deg, #38495c 0%, #1f2731 58%, #14161a 100%);
     }
 
-    /* Бейдж оценки слева сверху */
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .rating-badge {
-        display: inline-block; /* <- это уберет растягивание во всю ширину */
-        font-size: 13px;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 6px;
-        color: #ffffff;
-        background-color: #181a1d;
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: #ffffff;
+      background-color: #181a1d;
     }
 
     .rating-badge.mid {
@@ -154,7 +228,16 @@
       background-color: #d92323;
     }
 
-    /* Контурный силуэт авто по центру */
+    .viewed-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background-color: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
     .car-silhouette {
       display: flex;
       align-items: center;
@@ -173,7 +256,6 @@
       stroke-linejoin: round;
     }
 
-    /* Нижняя текстовая часть карточки */
     .card-body {
       display: flex;
       flex-direction: column;
@@ -198,7 +280,6 @@
       overflow: hidden;
     }
 
-    /* Чипсы тегов */
     .tags-row {
       display: flex;
       flex-wrap: wrap;
@@ -233,13 +314,29 @@
     <div class="header-inner">
       <div class="header-left">
         <a href="../index.html" class="logo">ДРОМ</a>
-        <span class="header-subtitle">Список отзывов</span>
+        <span class="header-subtitle" id="modelHeaderTitle">Список отзывов</span>
       </div>
-      <a href="../index.html" class="change-mode-link">Сменить режим</a>
+      <a href="../index.html" class="change-mode-link">Сменить модель</a>
     </div>
   </header>
 
   <main class="container">
+    <!-- Блок с описанием сценария и заблокированной до просмотра 2 отзывов кнопкой -->
+    <section class="instruction-banner">
+      <div class="instruction-content">
+        <div class="instruction-title">Как пройти тестирование</div>
+        <p class="instruction-text">
+          Просмотрите оба отзыва ниже и внутри каждого ответьте на задание. После просмотра всех отзывов мы будем признательны, если вы отправите нам обратную связь.
+        </p>
+        <div class="instruction-progress" id="progressStatus">
+          Просмотрено отзывов: <strong>0 из 2</strong>
+        </div>
+      </div>
+      <button type="button" class="feedback-open-btn" id="openFinalFeedbackBtn" disabled>
+        Отправить обратную связь
+      </button>
+    </section>
+
     <div class="cards-grid" id="cardsGrid"></div>
   </main>
 
@@ -262,9 +359,16 @@
 
     const params = new URLSearchParams(window.location.search);
     const selectedModelId = params.get("model") || localStorage.getItem("drom_selected_model") || "";
-    const viewMode = params.get("mode") || localStorage.getItem("drom_view_mode") || "tags";
-
     const cardsGrid = document.getElementById("cardsGrid");
+
+    function getViewedSet(modelId) {
+      try {
+        const raw = localStorage.getItem(`drom_viewed_${modelId}`);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch {
+        return new Set();
+      }
+    }
 
     function getPlainText(review) {
       if (Array.isArray(review.segments) && review.segments.length > 0) {
@@ -288,7 +392,7 @@
     }
 
     function getBadgeClass(badgeStyle, rating) {
-      if (badgeStyle) return badgeStyle; // можно задать в JSON: "dark" | "mid" | "red"
+      if (badgeStyle) return badgeStyle;
       const num = Number(rating);
       if (num >= 4.8) return "red";
       if (num < 4.0) return "mid";
@@ -309,20 +413,32 @@
           return;
         }
 
-        const reviews = Array.isArray(modelObj.reviews) ? modelObj.reviews : [];
+        const baseCarName = [modelObj.brand, modelObj.model].filter(Boolean).join(" ");
+        document.getElementById("modelHeaderTitle").textContent = `Отзывы о ${baseCarName}`;
+
+        const reviews = (Array.isArray(modelObj.reviews) ? modelObj.reviews : []).slice(0, 2);
         if (reviews.length === 0) {
           cardsGrid.innerHTML = `<div class="empty-state">Для выбранной модели пока нет отзывов в <code>reviews.json</code>.</div>`;
           return;
         }
 
-        const baseCarName = [modelObj.brand, modelObj.model].filter(Boolean).join(" ");
+        const viewedSet = getViewedSet(modelObj.id);
+        const viewedCount = reviews.filter((r, idx) => viewedSet.has(r.id || `rev-${idx}`)).length;
+
+        document.getElementById("progressStatus").innerHTML =
+          `Просмотрено отзывов: <strong>${viewedCount} из ${reviews.length}</strong>`;
+
+        const feedbackBtn = document.getElementById("openFinalFeedbackBtn");
+        if (viewedCount >= reviews.length) {
+          feedbackBtn.disabled = false;
+        }
 
         cardsGrid.innerHTML = reviews
           .map((review, index) => {
             const reviewId = review.id || `rev-${index}`;
-            const detailUrl = `detail.html?model=${encodeURIComponent(modelObj.id)}&review=${encodeURIComponent(reviewId)}&mode=${encodeURIComponent(viewMode)}`;
+            const reviewMode = review.mode || (index === 0 ? "plain" : "tags");
+            const detailUrl = `detail.html?model=${encodeURIComponent(modelObj.id)}&review=${encodeURIComponent(reviewId)}`;
 
-            // Заголовок карточки: "Модель, Год" (берется из review.carTitle или собирается из модели + года)
             const cardTitle =
               review.carTitle ||
               [baseCarName, review.year || modelObj.year].filter(Boolean).join(", ");
@@ -332,9 +448,10 @@
             const themeClass = review.theme || THEMES[index % THEMES.length];
             const ratingValue = review.rating !== undefined ? Number(review.rating).toFixed(1) : "";
             const badgeClass = getBadgeClass(review.badgeStyle, review.rating);
+            const isViewed = viewedSet.has(reviewId);
 
             const tagsHtml =
-              viewMode === "tags" && tags.length > 0
+              reviewMode === "tags" && tags.length > 0
                 ? `<div class="tags-row">
                     ${tags
                       .map((tag) => {
@@ -348,7 +465,10 @@
             return `
               <a href="${detailUrl}" class="review-card ${themeClass}">
                 <div>
-                  ${ratingValue ? `<div class="rating-badge ${badgeClass}">${ratingValue}</div>` : ""}
+                  <div class="card-top-row">
+                    ${ratingValue ? `<div class="rating-badge ${badgeClass}">${ratingValue}</div>` : "<div></div>"}
+                    ${isViewed ? `<span class="viewed-badge">Просмотрено ✓</span>` : ""}
+                  </div>
                   <div class="car-silhouette">${CAR_SVG}</div>
                 </div>
 

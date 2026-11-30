@@ -1,46 +1,12 @@
 (function () {
     const style = document.createElement('style');
     style.textContent = `
-        /* Кнопка вызова формы внутри шапки */
-        .drom-fb-header-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background-color: #d92b2b;
-            color: #ffffff;
-            border: none;
-            border-radius: 6px;
-            padding: 6px 12px;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            font-size: 12.5px;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: background-color 0.15s ease;
-        }
-        .drom-fb-header-btn:hover {
-            background-color: #b82222;
-        }
-        @media (max-width: 480px) {
-            .drom-fb-header-btn {
-                padding: 5px 10px;
-                font-size: 12px;
-            }
-            .drom-fb-btn-full { display: none; }
-            .drom-fb-btn-short { display: inline; }
-        }
-        @media (min-width: 481px) {
-            .drom-fb-btn-full { display: inline; }
-            .drom-fb-btn-short { display: none; }
-        }
-
-        /* Затемнение фона модального окна */
         .drom-fb-overlay {
             display: none;
             position: fixed;
             inset: 0;
             z-index: 100;
-            background-color: rgba(10, 10, 10, 0.82);
+            background-color: rgba(10, 10, 10, 0.84);
             backdrop-filter: blur(4px);
             align-items: center;
             justify-content: center;
@@ -52,7 +18,6 @@
             display: flex;
         }
 
-        /* Карточка модального окна 1-в-1 как в index.html */
         .drom-fb-card {
             box-sizing: border-box;
             background-color: #1e1e1e;
@@ -60,7 +25,7 @@
             border-radius: 12px;
             padding: 28px 30px;
             width: 100%;
-            max-width: 460px;
+            max-width: 480px;
             max-height: 92vh;
             overflow-y: auto;
             color: #e6e6e6;
@@ -114,7 +79,6 @@
             line-height: 1.4;
         }
 
-        /* Блок напоминания задания */
         .drom-fb-task-box {
             background-color: #262626;
             border: 1px solid #383838;
@@ -139,16 +103,51 @@
             margin: 0;
         }
 
-        /* Поля ввода */
         .drom-fb-group {
             margin-bottom: 18px;
         }
         .drom-fb-label {
             display: block;
-            font-size: 13px;
-            color: #cccccc;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #e0e0e0;
             margin-bottom: 8px;
+            line-height: 1.35;
         }
+
+        /* Варианты ответов (радиокнопки в стиле index.html) */
+        .drom-fb-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .drom-fb-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background-color: #262626;
+            border: 1px solid #383838;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13.5px;
+            color: #e6e6e6;
+            line-height: 1.35;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+        .drom-fb-option:hover {
+            background-color: #2c2c2c;
+        }
+        .drom-fb-option.selected {
+            border-color: #d92b2b;
+            background-color: rgba(217, 43, 43, 0.1);
+        }
+        .drom-fb-option input[type="radio"] {
+            margin-top: 2px;
+            accent-color: #d92b2b;
+            cursor: pointer;
+        }
+
         .drom-fb-textarea {
             box-sizing: border-box;
             width: 100%;
@@ -204,7 +203,6 @@
             transform: scale(1.05);
         }
 
-        /* Ряд кнопок внизу: Отправить + иконка скачивания JSON */
         .drom-fb-actions {
             display: flex;
             align-items: center;
@@ -262,77 +260,269 @@
     `;
     document.head.appendChild(style);
 
-    const savedTask =
-        localStorage.getItem('drom_user_task') ||
-        'Изучите отзывы владельцев и ответьте на поставленный вопрос.';
+    // Создаём общий контейнер модального окна
+    const overlay = document.createElement('div');
+    overlay.className = 'drom-fb-overlay';
+    overlay.id = 'dromFbOverlay';
+    overlay.innerHTML = `<div class="drom-fb-card" id="dromFbCard"></div>`;
+    document.body.appendChild(overlay);
 
-    // Кнопка в шапке
-    const openBtn = document.createElement('button');
-    openBtn.type = 'button';
-    openBtn.className = 'drom-fb-header-btn';
-    openBtn.id = 'dromFbOpenBtn';
-    openBtn.innerHTML = `
-        <span class="drom-fb-btn-full">Ответить на задание</span>
-        <span class="drom-fb-btn-short">Ответить</span>
-    `;
+    const card = document.getElementById('dromFbCard');
 
-    // Встраиваем кнопку в шапку рядом со ссылкой "Сменить режим"
-    const changeModeLink = document.querySelector(
-        'a[href*="index.html"].change-mode-link, div.sticky a[href*="index.html"]'
-    );
-    if (changeModeLink && changeModeLink.parentElement) {
-        const parent = changeModeLink.parentElement;
-        if (parent.classList.contains('header-inner')) {
-            const rightGroup = document.createElement('div');
-            rightGroup.style.cssText = 'display:flex; align-items:center; gap:12px;';
-            rightGroup.appendChild(openBtn);
-            rightGroup.appendChild(changeModeLink);
-            parent.appendChild(rightGroup);
-        } else {
-            parent.insertBefore(openBtn, changeModeLink);
-        }
+    function closeModal() {
+        overlay.classList.remove('open');
     }
 
-    // Разметка модального окна
-    const modalWrapper = document.createElement('div');
-    modalWrapper.innerHTML = `
-        <div class="drom-fb-overlay" id="dromFbOverlay">
-            <div class="drom-fb-card">
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+    });
+
+    // =========================================================================
+    // СЦЕНАРИЙ 1: Страница отзыва (detail.html) — Квиз с блокировкой после ответа
+    // =========================================================================
+    const openTaskQuizBtn = document.getElementById('openTaskQuizBtn');
+    if (openTaskQuizBtn) {
+        function getSavedQuizRecord(reviewId) {
+            const all = JSON.parse(localStorage.getItem('drom_quiz_answers') || '{}');
+            return all[reviewId] || null;
+        }
+
+        function markTriggerButtonAsAnswered() {
+            openTaskQuizBtn.textContent = 'Ответ сохранён ✓';
+            openTaskQuizBtn.classList.remove('bg-dromRed', 'hover:bg-[#b8181e]');
+            openTaskQuizBtn.classList.add('bg-[#242428]', 'hover:bg-[#2e2e34]', 'border', 'border-neutral-700');
+        }
+
+        // Если пользователь уже отвечал на этот отзыв ранее — обновляем кнопку сразу при загрузке
+        document.addEventListener('drom:reviewLoaded', (e) => {
+            if (e.detail && getSavedQuizRecord(e.detail.reviewId)) {
+                markTriggerButtonAsAnswered();
+            }
+        });
+        if (window.CURRENT_REVIEW_CONTEXT && getSavedQuizRecord(window.CURRENT_REVIEW_CONTEXT.reviewId)) {
+            markTriggerButtonAsAnswered();
+        }
+
+        openTaskQuizBtn.addEventListener('click', () => {
+            const ctx = window.CURRENT_REVIEW_CONTEXT;
+            if (!ctx) return;
+
+            const savedRecord = getSavedQuizRecord(ctx.reviewId);
+            const isLocked = Boolean(savedRecord);
+            const savedAnswers = savedRecord ? (savedRecord.answers || {}) : {};
+
+            const questionsHtml = ctx.questions.length > 0
+                ? ctx.questions.map((q, qIdx) => `
+                    <div class="drom-fb-group">
+                        <label class="drom-fb-label">${qIdx + 1}. ${q.question}</label>
+                        <div class="drom-fb-options">
+                            ${(q.options || []).map((opt) => {
+                                const isChecked = savedAnswers[q.id] === opt;
+                                return `
+                                    <label class="drom-fb-option ${isChecked ? 'selected' : ''}" style="${isLocked ? 'cursor: default; opacity: 0.9;' : ''}">
+                                        <input
+                                            type="radio"
+                                            name="quiz_q_${q.id}"
+                                            value="${opt.replace(/"/g, '&quot;')}"
+                                            ${isChecked ? 'checked' : ''}
+                                            ${isLocked ? 'disabled' : 'required'}
+                                        />
+                                        <span>${opt}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `).join('')
+                : `<div class="drom-fb-group">
+                    <label class="drom-fb-label" for="quizFreeAnswer">Ваш ответ по заданию:</label>
+                    <textarea id="quizFreeAnswer" class="drom-fb-textarea" rows="3" ${isLocked ? 'disabled' : 'required'} placeholder="Напишите ответ...">${savedAnswers.free || ''}</textarea>
+                   </div>`;
+
+            card.innerHTML = `
                 <div class="drom-fb-top-row">
                     <div class="drom-fb-logo">ДРОМ</div>
-                    <button type="button" class="drom-fb-close" id="dromFbCloseBtn" aria-label="Закрыть">&times;</button>
+                    <button type="button" class="drom-fb-close" id="dromFbCloseBtn">&times;</button>
                 </div>
 
-                <h2 class="drom-fb-title">Итоги тестирования</h2>
-                <p class="drom-fb-subtitle">Пожалуйста, ответьте на вопросы по заданию, чтобы завершить тест</p>
+                <h2 class="drom-fb-title">${isLocked ? 'Ваш ответ зафиксирован' : 'Ответ на задание'}</h2>
+                <p class="drom-fb-subtitle">
+                    ${isLocked
+                        ? 'Вы уже ответили на вопросы по этому отзыву. Изменение ответа недоступно.'
+                        : 'Выберите подходящие варианты по прочитанному отзыву'}
+                </p>
 
                 <div class="drom-fb-task-box">
                     <span class="drom-fb-task-label">Ваше задание</span>
-                    <p class="drom-fb-task-text">${savedTask}</p>
+                    <p class="drom-fb-task-text">${ctx.task}</p>
                 </div>
 
-                <form id="dromFbForm">
+                <form id="dromQuizForm">
+                    ${questionsHtml}
+                    <div class="drom-fb-actions">
+                        <button type="submit" class="drom-fb-submit" id="quizSubmitBtn" ${isLocked ? 'disabled' : ''}>
+                            ${isLocked ? 'Ответ сохранён ✓' : 'Сохранить ответ'}
+                        </button>
+                    </div>
+                    <div class="drom-fb-status" id="quizStatusText" style="color: ${isLocked ? '#7ee2a8' : '#ff8a8a'};">
+                        ${isLocked ? 'Данные переданы. Можете вернуться к списку отзывов.' : ''}
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('dromFbCloseBtn').addEventListener('click', closeModal);
+
+            if (!isLocked) {
+                card.querySelectorAll('.drom-fb-option input[type="radio"]').forEach((radio) => {
+                    radio.addEventListener('change', () => {
+                        const group = radio.closest('.drom-fb-options');
+                        group.querySelectorAll('.drom-fb-option').forEach((el) => el.classList.remove('selected'));
+                        radio.closest('.drom-fb-option').classList.add('selected');
+                    });
+                });
+
+                document.getElementById('dromQuizForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const btn = document.getElementById('quizSubmitBtn');
+                    const status = document.getElementById('quizStatusText');
+
+                    const answers = {};
+                    ctx.questions.forEach((q) => {
+                        const checked = card.querySelector(`input[name="quiz_q_${q.id}"]:checked`);
+                        answers[q.id] = checked ? checked.value : '';
+                    });
+
+                    // Блокируем форму и радиокнопки сразу после отправки
+                    btn.disabled = true;
+                    btn.textContent = 'Сохранение...';
+                    card.querySelectorAll('input[type="radio"], textarea').forEach((el) => {
+                        el.disabled = true;
+                    });
+
+                    // Сохраняем в localStorage
+                    const allQuizAnswers = JSON.parse(localStorage.getItem('drom_quiz_answers') || '{}');
+                    allQuizAnswers[ctx.reviewId] = {
+                        modelId: ctx.modelId,
+                        mode: ctx.mode,
+                        answers: answers,
+                        answeredAt: new Date().toISOString()
+                    };
+                    localStorage.setItem('drom_quiz_answers', JSON.stringify(allQuizAnswers));
+
+                    // Записываем в трекер и сразу отправляем строку в Google Таблицу
+                    if (window.DromTracker) {
+                        DromTracker.recordQuizResult(ctx.mode, ctx.questions, answers);
+                        try {
+                            await DromTracker.syncSession();
+                        } catch (err) {
+                            // Фоновая синхронизация не блокирует интерфейс при сбое сети
+                        }
+                    }
+
+                    markTriggerButtonAsAnswered();
+                    btn.textContent = 'Ответ сохранён ✓';
+                    status.style.color = '#7ee2a8';
+                    status.textContent = 'Отлично! Ответ зафиксирован, теперь можно вернуться к списку отзывов.';
+                });
+            }
+
+            overlay.classList.add('open');
+        });
+    }
+
+    // =========================================================================
+    // СЦЕНАРИЙ 2: Страница списка отзывов (review.html) — Итоговая обратная связь
+    // =========================================================================
+    const openFinalFeedbackBtn = document.getElementById('openFinalFeedbackBtn');
+    if (openFinalFeedbackBtn) {
+        function getSavedFinalFeedback() {
+            const session = window.DromTracker && DromTracker.getSession();
+            if (session && session.finalFeedback && session.finalFeedback.convenienceScore) {
+                return session.finalFeedback;
+            }
+            return null;
+        }
+
+        function markFinalButtonAsSent() {
+            openFinalFeedbackBtn.textContent = 'Обратная связь отправлена ✓';
+            openFinalFeedbackBtn.style.backgroundColor = '#242428';
+            openFinalFeedbackBtn.style.border = '1px solid #3f3f46';
+        }
+
+        // Если анкета уже была отправлена в этой сессии — сразу обновляем текст кнопки на странице
+        if (getSavedFinalFeedback()) {
+            markFinalButtonAsSent();
+        }
+
+        openFinalFeedbackBtn.addEventListener('click', () => {
+            if (openFinalFeedbackBtn.disabled) return;
+
+            const savedFb = getSavedFinalFeedback();
+            const isLocked = Boolean(savedFb);
+
+            const formats = [
+                { val: 'tags', label: 'С навигацией по тегам (второй отзыв)' },
+                { val: 'plain', label: 'Обычный сплошной текст без тегов (первый отзыв)' },
+                { val: 'equal', label: 'Оба варианта одинаково удобны' }
+            ];
+
+            const optionsHtml = formats.map((item) => {
+                const isChecked = savedFb && savedFb.preferredFormat === item.val;
+                return `
+                    <label class="drom-fb-option ${isChecked ? 'selected' : ''}" style="${isLocked ? 'cursor: default; opacity: 0.9;' : ''}">
+                        <input
+                            type="radio"
+                            name="preferredFormat"
+                            value="${item.val}"
+                            ${isChecked ? 'checked' : ''}
+                            ${isLocked ? 'disabled' : 'required'}
+                        />
+                        <span>${item.label}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const ratingBtnsHtml = [1, 2, 3, 4, 5].map((num) => {
+                const isActive = savedFb && String(savedFb.convenienceScore) === String(num);
+                return `
+                    <button
+                        type="button"
+                        class="drom-fb-rate-btn ${isActive ? 'active' : ''}"
+                        data-val="${num}"
+                        ${isLocked ? 'disabled style="cursor: default;"' : ''}
+                    >${num}</button>
+                `;
+            }).join('');
+
+            card.innerHTML = `
+                <div class="drom-fb-top-row">
+                    <div class="drom-fb-logo">ДРОМ</div>
+                    <button type="button" class="drom-fb-close" id="dromFbCloseBtn">&times;</button>
+                </div>
+
+                <h2 class="drom-fb-title" id="finalModalTitle">
+                    ${isLocked ? 'Спасибо за участие!' : 'Обратная связь'}
+                </h2>
+                <p class="drom-fb-subtitle" id="finalModalSubtitle">
+                    ${isLocked
+                        ? 'Ваши ответы успешно сохранены и переданы. Повторная отправка не требуется.'
+                        : 'Вы посмотрели оба варианта отображения отзывов. Поделитесь впечатлениями, чтобы помочь нам улучшить интерфейс.'}
+                </p>
+
+                <form id="dromFinalForm">
                     <div class="drom-fb-group">
-                        <label class="drom-fb-label" for="fbTaskAnswer">1. Ответ на задание</label>
-                        <textarea
-                            id="fbTaskAnswer"
-                            class="drom-fb-textarea"
-                            rows="3"
-                            required
-                            placeholder="Напишите, что удалось выяснить по отзывам..."
-                        ></textarea>
+                        <label class="drom-fb-label">1. Какой вариант отзыва показался удобнее?</label>
+                        <div class="drom-fb-options">
+                            ${optionsHtml}
+                        </div>
                     </div>
 
                     <div class="drom-fb-group">
-                        <label class="drom-fb-label">2. Насколько удобно было искать информацию?</label>
+                        <label class="drom-fb-label">2. Оцените удобство поиска информации с тегами (от 1 до 5)</label>
                         <div class="drom-fb-rating" id="fbRatingGroup">
-                            <button type="button" class="drom-fb-rate-btn" data-val="1">1</button>
-                            <button type="button" class="drom-fb-rate-btn" data-val="2">2</button>
-                            <button type="button" class="drom-fb-rate-btn" data-val="3">3</button>
-                            <button type="button" class="drom-fb-rate-btn" data-val="4">4</button>
-                            <button type="button" class="drom-fb-rate-btn" data-val="5">5</button>
+                            ${ratingBtnsHtml}
                         </div>
-                        <input type="hidden" id="fbConvenienceScore" required />
+                        <input type="hidden" id="fbConvenienceScore" value="${savedFb ? savedFb.convenienceScore : ''}" required />
                     </div>
 
                     <div class="drom-fb-group">
@@ -341,13 +531,14 @@
                             id="fbComment"
                             class="drom-fb-textarea"
                             rows="2"
-                            placeholder="Поделитесь впечатлениями..."
-                        ></textarea>
+                            ${isLocked ? 'disabled' : ''}
+                            placeholder="Напишите пару слов о вашем опыте..."
+                        >${savedFb ? (savedFb.feedbackComment || '') : ''}</textarea>
                     </div>
 
                     <div class="drom-fb-actions">
-                        <button type="submit" class="drom-fb-submit" id="fbSubmitBtn">
-                            Отправить ответ
+                        <button type="submit" class="drom-fb-submit" id="fbSubmitBtn" ${isLocked ? 'disabled' : ''}>
+                            ${isLocked ? 'Отправлено ✓' : 'Отправить обратную связь'}
                         </button>
                         <button type="button" class="drom-fb-download-btn" id="fbDownloadJsonBtn" title="Скачать JSON">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -358,95 +549,112 @@
                         </button>
                     </div>
 
-                    <div class="drom-fb-status" id="fbStatusText"></div>
+                    <div class="drom-fb-status" id="fbStatusText" style="color: ${isLocked ? '#7ee2a8' : '#ff8a8a'};">
+                        ${isLocked ? 'Спасибо за помощь в улучшении Дрома!' : ''}
+                    </div>
                 </form>
-            </div>
-        </div>
-    `;
-    document.body.appendChild(modalWrapper);
+            `;
 
-    const overlay = document.getElementById('dromFbOverlay');
-    const closeBtn = document.getElementById('dromFbCloseBtn');
-    const form = document.getElementById('dromFbForm');
-    const submitBtn = document.getElementById('fbSubmitBtn');
-    const downloadBtn = document.getElementById('fbDownloadJsonBtn');
-    const statusText = document.getElementById('fbStatusText');
-    const scoreInput = document.getElementById('fbConvenienceScore');
+            document.getElementById('dromFbCloseBtn').addEventListener('click', closeModal);
 
-    openBtn.addEventListener('click', () => {
-        overlay.classList.add('open');
-    });
+            const scoreInput = document.getElementById('fbConvenienceScore');
+            const statusText = document.getElementById('fbStatusText');
 
-    closeBtn.addEventListener('click', () => {
-        overlay.classList.remove('open');
-    });
+            // Скачивание полного отчёта JSON доступно всегда
+            document.getElementById('fbDownloadJsonBtn').addEventListener('click', () => {
+                const preferred = card.querySelector('input[name="preferredFormat"]:checked');
+                const sessionData = (window.DromTracker && DromTracker.getSession()) || {};
 
-    overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) {
-            overlay.classList.remove('open');
-        }
-    });
+                const exportData = {
+                    ...sessionData,
+                    finalFeedback: {
+                        preferredFormat: preferred ? preferred.value : '',
+                        convenienceScore: scoreInput.value,
+                        feedbackComment: document.getElementById('fbComment').value
+                    },
+                    exportedAt: new Date().toISOString()
+                };
 
-    // Выбор оценки 1–5
-    document.querySelectorAll('.drom-fb-rate-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.drom-fb-rate-btn').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            scoreInput.value = btn.dataset.val;
-            statusText.textContent = '';
-        });
-    });
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `drom_ux_full_${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
 
-    // Скачивание JSON с метриками и ответами
-    downloadBtn.addEventListener('click', () => {
-        const session = (window.DromTracker && DromTracker.getSession()) || {};
-        const exportData = {
-            ...session,
-            taskAnswer: document.getElementById('fbTaskAnswer').value,
-            convenienceScore: scoreInput.value,
-            feedbackComment: document.getElementById('fbComment').value,
-            exportedAt: new Date().toISOString()
-        };
+            if (!isLocked) {
+                card.querySelectorAll('.drom-fb-option input[type="radio"]').forEach((radio) => {
+                    radio.addEventListener('change', () => {
+                        card.querySelectorAll('.drom-fb-option').forEach((el) => el.classList.remove('selected'));
+                        radio.closest('.drom-fb-option').classList.add('selected');
+                    });
+                });
 
-        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `drom_ux_result_${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-    });
+                card.querySelectorAll('.drom-fb-rate-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        card.querySelectorAll('.drom-fb-rate-btn').forEach((b) => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        scoreInput.value = btn.dataset.val;
+                        statusText.textContent = '';
+                    });
+                });
 
-    // Отправка в Google Таблицу
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
+                document.getElementById('dromFinalForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
 
-        if (!scoreInput.value) {
-            statusText.style.color = '#ff8a8a';
-            statusText.textContent = 'Пожалуйста, выберите оценку от 1 до 5.';
-            return;
-        }
+                    if (!scoreInput.value) {
+                        statusText.style.color = '#ff8a8a';
+                        statusText.textContent = 'Пожалуйста, выберите оценку от 1 до 5.';
+                        return;
+                    }
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Отправка...';
-        statusText.textContent = '';
+                    const submitBtn = document.getElementById('fbSubmitBtn');
+                    const preferred = card.querySelector('input[name="preferredFormat"]:checked');
+                    const commentEl = document.getElementById('fbComment');
 
-        try {
-            if (window.DromTracker) {
-                await DromTracker.submitResult({
-                    taskAnswer: document.getElementById('fbTaskAnswer').value,
-                    convenienceScore: scoreInput.value,
-                    feedbackComment: document.getElementById('fbComment').value
+                    // Блокируем все поля формы на время отправки и после неё
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Отправка...';
+                    statusText.textContent = '';
+
+                    card.querySelectorAll('input[type="radio"], .drom-fb-rate-btn, textarea').forEach((el) => {
+                        el.disabled = true;
+                        el.style.cursor = 'default';
+                    });
+
+                    try {
+                        if (window.DromTracker) {
+                            await DromTracker.submitFinalSession({
+                                preferredFormat: preferred ? preferred.value : '',
+                                convenienceScore: scoreInput.value,
+                                feedbackComment: commentEl.value
+                            });
+                        }
+
+                        markFinalButtonAsSent();
+                        submitBtn.textContent = 'Отправлено ✓';
+                        document.getElementById('finalModalTitle').textContent = 'Спасибо за участие!';
+                        document.getElementById('finalModalSubtitle').textContent =
+                            'Ваши ответы успешно сохранены и переданы. Повторная отправка не требуется.';
+                        statusText.style.color = '#7ee2a8';
+                        statusText.textContent = 'Спасибо за помощь в улучшении Дрома!';
+                    } catch (err) {
+                        // При ошибке сети разблокируем обратно, чтобы пользователь мог повторить или скачать JSON
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Отправить обратную связь';
+                        card.querySelectorAll('input[type="radio"], .drom-fb-rate-btn, textarea').forEach((el) => {
+                            el.disabled = false;
+                            el.style.cursor = '';
+                        });
+                        statusText.style.color = '#ff8a8a';
+                        statusText.textContent = 'Ошибка при отправке. Скачайте файл по иконке справа.';
+                    }
                 });
             }
-            submitBtn.textContent = 'Ответ отправлен ✓';
-            statusText.style.color = '#7ee2a8';
-            statusText.textContent = 'Спасибо! Ваши ответы сохранены.';
-        } catch (err) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Отправить ответ';
-            statusText.style.color = '#ff8a8a';
-            statusText.textContent = 'Ошибка при отправке. Скачайте JSON по иконке справа.';
-        }
-    });
+
+            overlay.classList.add('open');
+        });
+    }
 })();
