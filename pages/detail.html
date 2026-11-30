@@ -178,17 +178,13 @@
 
                 <!-- МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОГО ПЕРЕХОДА -->
                 <div id="mobile-tags-bar"
-                    class="hidden lg:hidden sticky top-12 z-20 bg-[#0d0e10]/95 backdrop-blur border-y border-neutral-800 -mx-4 px-4 py-2.5 mb-4 shadow-lg shadow-black/40">
+                    class="hidden lg:hidden sticky top-12 z-20 bg-[#0d0e10]/95 backdrop-blur border-y border-neutral-800 -mx-4 px-4 py-2.5 mb-4">
                     <div class="flex items-center gap-2">
                         <span class="shrink-0 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
                             Перейти:
                         </span>
-                        <div class="relative flex-1 min-w-0">
-                            <div id="mobile-tags-list"
-                                class="no-scrollbar flex items-center gap-2 overflow-x-auto touch-pan-x pr-6">
-                            </div>
-                            <!-- Лёгкое затухание справа как намёк, что ленту можно свайпать -->
-                            <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-[#0d0e10] to-transparent"></div>
+                        <div id="mobile-tags-list"
+                            class="no-scrollbar flex items-center gap-2 overflow-x-auto touch-pan-x flex-1 min-w-0">
                         </div>
                     </div>
                 </div>

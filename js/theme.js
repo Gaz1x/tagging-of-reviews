@@ -199,21 +199,38 @@
       background-color: #ffffff !important;
       border-color: #e2e5ea !important;
     }
-    html.theme-light #desktop-tags-list button,
-    html.theme-light #mobile-tags-list button {
+
+    /* Кнопки-якоря тегов на десктопе и мобилке */
+    html.theme-light #desktop-tags-box span.text-neutral-300 {
       color: #374151 !important;
     }
-    html.theme-light #desktop-tags-list button:hover {
-      background-color: #f3f4f6 !important;
-      color: #111827 !important;
-    }
-    html.theme-light #mobile-tags-bar {
-      background-color: rgba(244, 245, 247, 0.95) !important;
-      border-color: #e2e5ea !important;
-    }
+    html.theme-light .tag-jump-btn,
+    html.theme-light #desktop-tags-list button,
     html.theme-light #mobile-tags-list button {
-      background-color: #ffffff !important;
+      background-color: #f8f9fa !important;
       border-color: #d1d5db !important;
+      color: #111827 !important;
+      box-shadow: none !important;
+    }
+    html.theme-light .tag-jump-btn:hover,
+    html.theme-light #desktop-tags-list button:hover,
+    html.theme-light #mobile-tags-list button:hover {
+      background-color: #eef0f4 !important;
+      border-color: #d92b2b !important;
+    }
+    html.theme-light .tag-jump-btn.\!border-dromRed {
+      background-color: rgba(217, 43, 43, 0.08) !important;
+      border-color: #d92b2b !important;
+    }
+
+    /* Мобильная липкая панель тегов */
+    html.theme-light #mobile-tags-bar {
+      background-color: rgba(244, 245, 247, 0.96) !important;
+      border-color: #e2e5ea !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+    }
+    html.theme-light #mobile-tags-bar .bg-gradient-to-l {
+      background-image: linear-gradient(to left, #f4f5f7, transparent) !important;
     }
 
     /* Модальные окна (ответ на задание и итоговая обратная связь из feedback.js) */
