@@ -172,13 +172,13 @@
     }
 
     /* Закреплённый блок с заданием на detail.html */
-    html.theme-light #task-banner {
+    html.theme-light .task-banner-card {
       background-color: rgba(255, 255, 255, 0.96) !important;
       border-color: #e2e5ea !important;
       border-left-color: #db1d24 !important;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
     }
-    html.theme-light #reviewTaskText {
+    html.theme-light .js-review-task-text {
       color: #1f2937 !important;
     }
 

@@ -33,6 +33,12 @@
         },
 
         startSession(modelId) {
+            // Очищаем черновики и прогресс от предыдущего прохождения
+            localStorage.removeItem('drom_quiz_drafts');
+            localStorage.removeItem('drom_final_feedback_draft');
+            localStorage.removeItem('drom_quiz_answers');
+            localStorage.removeItem(`drom_viewed_${modelId}`);
+
             const now = Date.now();
             const session = {
                 sessionId: `sess_${now}`,
