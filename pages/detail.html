@@ -27,23 +27,36 @@
         }
     </script>
     <style>
-        @keyframes textHighlight {
+        /* Плавный переход для всех тегированных фрагментов текста */
+        #review-text-body span[data-tags] {
+            border-radius: 4px;
+            background-color: transparent;
+            box-shadow: 0 0 0 3px transparent;
+            transition: background-color 0.45s ease-in, box-shadow 0.45s ease-out;
+        }
+
+        /* Мягкая вспышка при появлении + сохранение подсветки пока тег выбран */
+        @keyframes highlightAppear {
             0% {
-                background-color: rgba(219, 29, 36, 0.38);
-                box-shadow: 0 0 0 4px rgba(219, 29, 36, 0.25);
-            }
-            70% {
-                background-color: rgba(219, 29, 36, 0.2);
-                box-shadow: 0 0 0 4px rgba(219, 29, 36, 0.12);
+                background-color: rgba(219, 29, 36, 0.45);
+                box-shadow: 0 0 0 4px rgba(219, 29, 36, 0.28);
             }
             100% {
-                background-color: transparent;
-                box-shadow: 0 0 0 4px transparent;
+                background-color: rgba(219, 29, 36, 0.22);
+                box-shadow: 0 0 0 3px rgba(219, 29, 36, 0.14);
             }
         }
+
+        #review-text-body span[data-tags].highlight-span {
+            background-color: rgba(219, 29, 36, 0.22);
+            box-shadow: 0 0 0 3px rgba(219, 29, 36, 0.14);
+            animation: highlightAppear 0.55s ease-out;
+        }
         .highlight-span {
+            background-color: rgba(219, 29, 36, 0.24);
+            box-shadow: 0 0 0 3px rgba(219, 29, 36, 0.16);
             border-radius: 4px;
-            animation: textHighlight 2.2s ease-out forwards;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -72,19 +85,19 @@
     <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
     <main class="max-w-[1040px] mx-auto px-4 py-5 sm:py-7">
 
-<!-- БЛОК С ЗАДАНИЕМ И КНОПКОЙ ОТВЕТА -->
-        <section class="bg-[#16171a] border border-neutral-800 border-l-[3px] border-l-dromRed rounded-xl p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- ЗАКРЕПЛЁННЫЙ БЛОК С ЗАДАНИЕМ И КНОПКОЙ ОТВЕТА -->
+        <section id="task-banner" class="sticky top-12 z-20 bg-[#16171a]/95 backdrop-blur border border-neutral-800 border-l-[3px] border-l-dromRed rounded-xl p-3 sm:p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 shadow-lg shadow-black/30">
             <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-dromRed mb-1">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-dromRed mb-0.5 sm:mb-1">
                     Ваше задание
                 </div>
-                <p id="reviewTaskText" class="text-[13.5px] sm:text-sm text-neutral-200 leading-relaxed">
+                <p id="reviewTaskText" class="text-[13px] sm:text-sm text-neutral-200 leading-snug sm:leading-relaxed">
                     Загрузка задания...
                 </p>
             </div>
 
             <button type="button" id="openTaskQuizBtn"
-                    class="shrink-0 bg-dromRed hover:bg-[#b8181e] text-white font-semibold px-4 py-2.5 rounded-lg text-xs sm:text-[13px] whitespace-nowrap transition">
+                    class="shrink-0 bg-dromRed hover:bg-[#b8181e] text-white font-semibold px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-[13px] whitespace-nowrap transition">
                 Ответить на задание
             </button>
         </section>
@@ -178,7 +191,7 @@
 
                 <!-- МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОГО ПЕРЕХОДА -->
                 <div id="mobile-tags-bar"
-                    class="hidden lg:hidden sticky top-12 z-20 bg-[#0d0e10]/95 backdrop-blur border-y border-neutral-800 -mx-4 px-4 py-2.5 mb-4">
+                    class="hidden lg:hidden sticky top-36 z-10 bg-[#0d0e10]/95 backdrop-blur border-y border-neutral-800 -mx-4 px-4 py-2.5 mb-4">
                     <div class="flex items-center gap-2">
                         <span class="shrink-0 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
                             Перейти:
@@ -195,13 +208,12 @@
             </div>
 
             <!-- ПРАВАЯ КОЛОНКА: НАВИГАЦИЯ ПО ТЕМАМ (Desktop) -->
-            <aside id="desktop-tags-box" class="hidden lg:block lg:col-span-4 sticky top-16">
+            <aside id="desktop-tags-box" class="hidden lg:block lg:col-span-4 sticky top-36 z-10">
                 <div class="bg-panelBg border border-neutral-800 rounded-2xl p-4">
                     <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-neutral-800">
                         <span class="text-xs font-semibold uppercase tracking-wider text-neutral-300">
                             Быстрый переход по тексту
                         </span>
-                        <!-- <span class="text-[11px] text-dromRed font-medium">↓</span> -->
                     </div>
 
                     <nav id="desktop-tags-list" class="space-y-1.5">
@@ -212,7 +224,7 @@
         </div>
     </main>
 
-<script src="../js/tracker.js"></script>
+    <script src="../js/tracker.js"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
         const modelId = params.get('model') || localStorage.getItem('drom_selected_model') || '';
@@ -223,6 +235,28 @@
             const el = document.getElementById(id);
             if (el) el.href = listUrl;
         });
+
+        function updateStickyOffsets() {
+            const header = document.querySelector('header');
+            const taskBanner = document.getElementById('task-banner');
+            const mobileBar = document.getElementById('mobile-tags-bar');
+            const desktopBox = document.getElementById('desktop-tags-box');
+
+            const headerH = header ? header.offsetHeight : 48;
+            const taskH = taskBanner ? taskBanner.offsetHeight : 0;
+
+            if (taskBanner) {
+                taskBanner.style.top = `${headerH}px`;
+            }
+            if (mobileBar) {
+                mobileBar.style.top = `${headerH + taskH}px`;
+            }
+            if (desktopBox) {
+                desktopBox.style.top = `${headerH + taskH + 16}px`;
+            }
+        }
+
+        window.addEventListener('resize', updateStickyOffsets);
 
         function markReviewAsViewed(mId, rId) {
             try {
@@ -280,20 +314,23 @@
 
         function highlightActiveButton(clickedBtn) {
             document.querySelectorAll('.tag-jump-btn').forEach(btn => {
-                btn.classList.remove('!border-dromRed', '!bg-dromRed/15');
+                btn.classList.remove('is-active', '!border-dromRed', '!bg-dromRed/15');
             });
-            clickedBtn.classList.add('!border-dromRed', '!bg-dromRed/15');
+            clickedBtn.classList.add('is-active', '!border-dromRed', '!bg-dromRed/15');
         }
 
         function scrollToAndHighlightTag(tagName) {
             const cleanTag = tagName.replace(/^#/, '');
 
-            // Записываем клик по тегу в трекер
             if (window.DromTracker) {
                 DromTracker.trackTagClick(cleanTag);
             }
 
             const allSpans = Array.from(document.querySelectorAll('#review-text-body span[data-tags]'));
+
+            // Плавно гасим предыдущую подсветку за счёт CSS transition
+            allSpans.forEach(span => span.classList.remove('highlight-span'));
+
             const matchingSpans = allSpans.filter(span => {
                 const spanTags = JSON.parse(span.dataset.tags || '[]');
                 return spanTags.includes(cleanTag);
@@ -303,8 +340,8 @@
 
             matchingSpans[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
 
+            // Запускаем плавное появление новой подсветки
             matchingSpans.forEach(span => {
-                span.classList.remove('highlight-span');
                 void span.offsetWidth;
                 span.classList.add('highlight-span');
             });
@@ -335,18 +372,14 @@
                 }
 
                 const currentReviewId = review.id || `rev-${idx}`;
-                // Первый отзыв всегда без разметки (plain), второй с разметкой (tags)
                 const mode = review.mode || (idx === 0 ? 'plain' : 'tags');
 
-                // Запускаем таймер и переключаем активный режим трекера
                 if (window.DromTracker) {
                     DromTracker.enterReview(modelObj.id, currentReviewId, mode);
                 }
 
-                // Фиксируем просмотр этого отзыва в localStorage для разблокировки обратной связи на review.html
                 markReviewAsViewed(modelObj.id, currentReviewId);
 
-                // Передаём данные текущего отзыва и вопросов в модуль feedback.js
                 window.CURRENT_REVIEW_CONTEXT = {
                     modelId: modelObj.id,
                     reviewId: currentReviewId,
@@ -356,8 +389,8 @@
                 };
                 document.dispatchEvent(new CustomEvent('drom:reviewLoaded', { detail: window.CURRENT_REVIEW_CONTEXT }));
 
-                // Отображаем полный текст задания в отдельной карточке
                 document.getElementById('reviewTaskText').textContent = window.CURRENT_REVIEW_CONTEXT.task;
+                updateStickyOffsets();
 
                 const brand = modelObj.brand || '';
                 const model = modelObj.model || '';
@@ -412,7 +445,7 @@
                         const span = document.createElement('span');
                         span.id = fragment.id;
                         span.textContent = fragment.text;
-                        span.className = 'scroll-mt-36 transition-colors';
+                        span.className = 'scroll-mt-48 transition-colors';
 
                         const cleanFragTags = (fragment.tags || []).map(t => t.replace(/^#/, ''));
                         span.dataset.tags = JSON.stringify(cleanFragTags);
@@ -444,6 +477,7 @@
                 if (mode === 'tags' && uniqueTags.length > 0) {
                     desktopBox.classList.remove('lg:hidden');
                     mobileBar.classList.remove('hidden');
+                    updateStickyOffsets();
 
                     const desktopList = document.getElementById('desktop-tags-list');
                     const mobileList = document.getElementById('mobile-tags-list');

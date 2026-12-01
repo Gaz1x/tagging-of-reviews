@@ -171,14 +171,22 @@
       color: #15803d !important;
     }
 
-    /* Страница детального отзыва detail.html (Tailwind-классы + блок задания) */
+    /* Закреплённый блок с заданием на detail.html */
+    html.theme-light #task-banner {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #e2e5ea !important;
+      border-left-color: #db1d24 !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07) !important;
+    }
+    html.theme-light #reviewTaskText {
+      color: #1f2937 !important;
+    }
+
+    /* Страница детального отзыва detail.html */
     html.theme-light #review-title,
     html.theme-light #review-rating,
     html.theme-light dd.text-neutral-200 {
       color: #111827 !important;
-    }
-    html.theme-light #reviewTaskText {
-      color: #1f2937 !important;
     }
     html.theme-light #review-text-body {
       color: #1f2937 !important;
@@ -216,11 +224,16 @@
     html.theme-light #desktop-tags-list button:hover,
     html.theme-light #mobile-tags-list button:hover {
       background-color: #eef0f4 !important;
-      border-color: #d92b2b !important;
+      border-color: #db1d24 !important;
     }
-    html.theme-light .tag-jump-btn.\!border-dromRed {
-      background-color: rgba(217, 43, 43, 0.08) !important;
-      border-color: #d92b2b !important;
+    /* Активный выбранный тег в светлой теме */
+    html.theme-light .tag-jump-btn.is-active,
+    html.theme-light #desktop-tags-list button.is-active,
+    html.theme-light #mobile-tags-list button.is-active {
+      background-color: rgba(219, 29, 36, 0.1) !important;
+      border-color: #db1d24 !important;
+      color: #b91c1c !important;
+      font-weight: 600 !important;
     }
 
     /* Мобильная липкая панель тегов */
@@ -299,7 +312,6 @@
       applyTheme(next);
     });
 
-    // Ищем контейнер шапки на review.html или detail.html
     const headerContainer =
       document.querySelector(".header-inner") ||
       document.querySelector("header > div");
@@ -307,7 +319,6 @@
     if (headerContainer) {
       headerContainer.appendChild(themeBtn);
     } else {
-      // Для index.html ставим кнопку в правом верхнем углу
       themeBtn.classList.add("drom-theme-floating");
       document.body.appendChild(themeBtn);
     }
