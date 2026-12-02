@@ -321,15 +321,15 @@
   </header>
 
   <main class="container">
-    <!-- Блок с описанием сценария и заблокированной до просмотра 2 отзывов кнопкой -->
+    <!-- Блок с описанием сценария и заблокированной до выполнения 2 заданий кнопкой -->
     <section class="instruction-banner">
       <div class="instruction-content">
         <div class="instruction-title">Как пройти тестирование</div>
         <p class="instruction-text">
-          Просмотрите оба отзыва ниже и внутри каждого ответьте на задание. После просмотра всех отзывов мы будем признательны, если вы отправите нам обратную связь.
+          Изучите оба отзыва ниже и внутри каждого ответьте на задание. После выполнения обоих заданий мы будем признательны, если вы отправите нам обратную связь.
         </p>
         <div class="instruction-progress" id="progressStatus">
-          Просмотрено отзывов: <strong>0 из 2</strong>
+          Выполнено заданий: <strong>0 из 2</strong>
         </div>
       </div>
       <button type="button" class="feedback-open-btn" id="openFinalFeedbackBtn" disabled>
@@ -361,12 +361,12 @@
     const selectedModelId = params.get("model") || localStorage.getItem("drom_selected_model") || "";
     const cardsGrid = document.getElementById("cardsGrid");
 
-    function getViewedSet(modelId) {
+    // Получаем словарь выполненных заданий из localStorage
+    function getCompletedTasksMap() {
       try {
-        const raw = localStorage.getItem(`drom_viewed_${modelId}`);
-        return new Set(raw ? JSON.parse(raw) : []);
+        return JSON.parse(localStorage.getItem("drom_quiz_answers") || "{}");
       } catch {
-        return new Set();
+        return {};
       }
     }
 
@@ -422,14 +422,18 @@
           return;
         }
 
-        const viewedSet = getViewedSet(modelObj.id);
-        const viewedCount = reviews.filter((r, idx) => viewedSet.has(r.id || `rev-${idx}`)).length;
+        const completedMap = getCompletedTasksMap();
+        const completedCount = reviews.filter((r, idx) => {
+          const rId = r.id || `rev-${idx}`;
+          return Boolean(completedMap[rId]);
+        }).length;
 
+        // Обновляем статус и разблокировку кнопки обратной связи только после 2 выполненных заданий
         document.getElementById("progressStatus").innerHTML =
-          `Просмотрено отзывов: <strong>${viewedCount} из ${reviews.length}</strong>`;
+          `Выполнено заданий: <strong>${completedCount} из ${reviews.length}</strong>`;
 
         const feedbackBtn = document.getElementById("openFinalFeedbackBtn");
-        if (viewedCount >= reviews.length) {
+        if (completedCount >= reviews.length) {
           feedbackBtn.disabled = false;
         }
 
@@ -448,7 +452,7 @@
             const themeClass = review.theme || THEMES[index % THEMES.length];
             const ratingValue = review.rating !== undefined ? Number(review.rating).toFixed(1) : "";
             const badgeClass = getBadgeClass(review.badgeStyle, review.rating);
-            const isViewed = viewedSet.has(reviewId);
+            const isCompleted = Boolean(completedMap[reviewId]);
 
             const tagsHtml =
               reviewMode === "tags" && tags.length > 0
@@ -467,7 +471,7 @@
                 <div>
                   <div class="card-top-row">
                     ${ratingValue ? `<div class="rating-badge ${badgeClass}">${ratingValue}</div>` : "<div></div>"}
-                    ${isViewed ? `<span class="viewed-badge">Просмотрено ✓</span>` : ""}
+                    ${isCompleted ? `<span class="viewed-badge">Выполнено ✓</span>` : ""}
                   </div>
                   <div class="car-silhouette">${CAR_SVG}</div>
                 </div>
