@@ -27,34 +27,61 @@
         }
     </script>
     <style>
-        /* Плавный переход для всех тегированных фрагментов текста */
+        /* Базовый плавный переход для всех тегированных фрагментов текста */
         #review-text-body span[data-tags] {
             border-radius: 4px;
             background-color: transparent;
             box-shadow: 0 0 0 3px transparent;
-            transition: background-color 0.45s ease, box-shadow 0.45s ease;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease, color 0.3s ease;
         }
 
-        /* Мягкая вспышка при появлении + сохранение подсветки пока тег выбран */
-        @keyframes highlightAppear {
+        /* 1. Остальные совпадения по тегу — спокойный, приглушённый жёлтый */
+        #review-text-body span[data-tags].highlight-span {
+            background-color: rgba(250, 204, 21, 0.30);
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.24);
+            color: #f5f5f5;
+        }
+
+        /* 2. Текущий активный фрагмент — яркий жёлтый акцент с лёгкой вспышкой */
+        @keyframes activeMatchPulse {
             0% {
-                background-color: rgba(219, 29, 36, 0.45);
-                box-shadow: 0 0 0 4px rgba(219, 29, 36, 0.28);
+                background-color: rgba(250, 204, 21, 0.68);
+                box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.42);
             }
             100% {
-                background-color: rgba(219, 29, 36, 0.22);
-                box-shadow: 0 0 0 3px rgba(219, 29, 36, 0.14);
+                background-color: rgba(250, 204, 21, 0.44);
+                box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28);
             }
         }
 
-        #review-text-body span[data-tags].highlight-span {
-            background-color: rgba(219, 29, 36, 0.22);
-            box-shadow: 0 0 0 3px rgba(219, 29, 36, 0.14);
-            animation: highlightAppear 0.55s ease-out;
+        #review-text-body span[data-tags].highlight-span.active-match {
+            background-color: rgba(250, 204, 21, 0.44);
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28);
+            color: #ffffff;
+            animation: activeMatchPulse 0.5s ease-out;
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Растворение правого края ленты тегов (работает на любом фоне и в любой теме) */
+        .tags-scroll-mask {
+            -webkit-mask-image: linear-gradient(to right, #000 86%, transparent 100%);
+            mask-image: linear-gradient(to right, #000 86%, transparent 100%);
+        }
+        .tags-scroll-mask.at-end {
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+
+        @keyframes swipeHintArrow {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+        .animate-swipe-arrow {
+            display: inline-block;
+            animation: swipeHintArrow 1.3s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="bg-pageBg font-sans text-white min-h-screen antialiased">
@@ -167,16 +194,32 @@
                     </div>
                 </div>
 
-                <!-- МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОГО ПЕРЕХОДА (прилипает сразу под шапкой top-12) -->
+                <!-- МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОГО ПЕРЕХОДА С ИНДИКАЦИЕЙ СВАЙПА -->
                 <div id="mobile-tags-bar"
-                    class="hidden lg:hidden sticky top-12 z-20 bg-[#0d0e10]/95 backdrop-blur border-y border-neutral-800 -mx-4 px-4 py-2.5 mb-4">
-                    <div class="flex items-center gap-2">
-                        <span class="shrink-0 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
-                            Перейти:
+                    class="hidden lg:hidden sticky top-12 z-20 bg-[#191416]/95 backdrop-blur border-t-2 border-t-dromRed border-b border-b-dromRed/30 -mx-4 px-4 py-2.5 mb-4 shadow-lg shadow-black/50">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span id="mobile-tags-caption" class="text-[11px] font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
+                            <span class="bg-dromRed text-white px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wide">ТЕМЫ</span>
+                            <span id="mobile-tags-count" class="text-dromRed font-bold text-[11px]">0</span>
+                            <span id="mobile-swipe-hint" class="text-neutral-400 font-normal normal-case tracking-normal">
+                                · свайпайте <span class="animate-swipe-arrow text-dromRed font-bold">→</span>
+                            </span>
                         </span>
+                        <button type="button"
+                                class="js-next-match-btn hidden shrink-0 bg-dromRed text-white font-semibold px-2.5 py-0.5 rounded-md text-[11px] active:scale-95 transition">
+                            Фрагмент 1/2 ↓
+                        </button>
+                    </div>
+
+                    <div class="relative flex items-center">
                         <div id="mobile-tags-list"
-                            class="no-scrollbar flex items-center gap-2 overflow-x-auto touch-pan-x flex-1 min-w-0">
+                            class="tags-scroll-mask no-scrollbar flex items-center gap-2 overflow-x-auto touch-pan-x pb-0.5 pr-7 w-full">
                         </div>
+
+                        <button type="button" id="mobile-tags-scroll-btn" aria-label="Прокрутить теги вправо"
+                            class="hidden absolute right-0 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#2b1f22] border border-dromRed/60 text-white shadow-md flex items-center justify-center text-sm font-bold active:scale-90 transition">
+                            ›
+                        </button>
                     </div>
                 </div>
 
@@ -218,11 +261,17 @@
                 </section>
 
                 <!-- БЛОК ТЕГОВ (показывается только при mode === 'tags') -->
-                <div id="desktop-tags-box" class="hidden bg-panelBg border border-neutral-800 rounded-2xl p-4">
-                    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-neutral-800">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-neutral-300">
-                            Быстрый переход по тексту
+                <!-- БЛОК ТЕГОВ (Desktop) -->
+                <div id="desktop-tags-box" class="hidden bg-[#1a1517] border border-dromRed/35 border-t-[3px] border-t-dromRed rounded-2xl p-4 shadow-lg shadow-black/30">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-dromRed/20">
+                        <span class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-dromRed inline-block"></span>
+                            <span>Перейти к теме</span>
                         </span>
+                        <button type="button"
+                                class="js-next-match-btn hidden shrink-0 bg-dromRed hover:bg-[#b8181e] text-white font-semibold px-2.5 py-1 rounded-lg text-[11px] transition cursor-pointer">
+                            Фрагмент 1/2
+                        </button>
                     </div>
 
                     <nav id="desktop-tags-list" class="space-y-1.5">
@@ -244,17 +293,6 @@
             const el = document.getElementById(id);
             if (el) el.href = listUrl;
         });
-
-        function markReviewAsViewed(mId, rId) {
-            try {
-                const key = `drom_viewed_${mId}`;
-                const arr = JSON.parse(localStorage.getItem(key) || '[]');
-                if (!arr.includes(rId)) {
-                    arr.push(rId);
-                    localStorage.setItem(key, JSON.stringify(arr));
-                }
-            } catch (e) {}
-        }
 
         function buildSpecsArray(modelObj, review) {
             if (Array.isArray(review.specsList)) return review.specsList;
@@ -299,11 +337,55 @@
             return [];
         }
 
+        // Состояние активного тега и нескольких совпадений в тексте
+        let activeTagName = '';
+        let currentMatchedSpans = [];
+        let currentMatchIndex = 0;
+
+        function updateNextMatchButtons() {
+            const btns = document.querySelectorAll('.js-next-match-btn');
+            if (currentMatchedSpans.length > 1) {
+                btns.forEach(btn => {
+                    btn.classList.remove('hidden');
+                    btn.textContent = `Фрагмент ${currentMatchIndex + 1}/${currentMatchedSpans.length}`;
+                });
+            } else {
+                btns.forEach(btn => btn.classList.add('hidden'));
+            }
+        }
+        
+        function applyActiveMatchHighlight() {
+            currentMatchedSpans.forEach((span, idx) => {
+                if (idx === currentMatchIndex) {
+                    span.classList.remove('active-match');
+                    void span.offsetWidth;
+                    span.classList.add('active-match');
+                } else {
+                    span.classList.remove('active-match');
+                }
+            });
+        }
+
+        function jumpToMatchIndex(index) {
+            if (currentMatchedSpans.length === 0) return;
+            currentMatchIndex = index % currentMatchedSpans.length;
+            const targetSpan = currentMatchedSpans[currentMatchIndex];
+            targetSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            applyActiveMatchHighlight();
+            updateNextMatchButtons();
+        }
+
+        document.querySelectorAll('.js-next-match-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                jumpToMatchIndex(currentMatchIndex + 1);
+            });
+        });
+
         function highlightActiveButton(clickedBtn) {
             document.querySelectorAll('.tag-jump-btn').forEach(btn => {
-                btn.classList.remove('is-active', '!border-dromRed', '!bg-dromRed/15');
+                btn.classList.remove('is-active', '!border-dromRed', '!bg-dromRed', '!text-white');
             });
-            clickedBtn.classList.add('is-active', '!border-dromRed', '!bg-dromRed/15');
+            clickedBtn.classList.add('is-active', '!border-dromRed', '!bg-dromRed', '!text-white');
         }
 
         function scrollToAndHighlightTag(tagName) {
@@ -313,25 +395,36 @@
                 DromTracker.trackTagClick(cleanTag);
             }
 
+            // Если нажали на уже выбранный тег и в тексте несколько совпадений — переходим к следующему
+            if (activeTagName === cleanTag && currentMatchedSpans.length > 1) {
+                jumpToMatchIndex(currentMatchIndex + 1);
+                return;
+            }
+
+            activeTagName = cleanTag;
             const allSpans = Array.from(document.querySelectorAll('#review-text-body span[data-tags]'));
 
             // Плавно гасим предыдущую подсветку
-            allSpans.forEach(span => span.classList.remove('highlight-span'));
+            allSpans.forEach(span => span.classList.remove('highlight-span', 'active-match'));
 
             const matchingSpans = allSpans.filter(span => {
                 const spanTags = JSON.parse(span.dataset.tags || '[]');
                 return spanTags.includes(cleanTag);
             });
 
+            currentMatchedSpans = matchingSpans;
+            currentMatchIndex = 0;
+            updateNextMatchButtons();
+
             if (matchingSpans.length === 0) return;
 
             matchingSpans[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-            // Запускаем плавное появление новой подсветки
+            // Всем совпадениям даём приглушённый фон, а первому (текущему) — яркий акцент
             matchingSpans.forEach(span => {
-                void span.offsetWidth;
                 span.classList.add('highlight-span');
             });
+            applyActiveMatchHighlight();
         }
 
         async function init() {
@@ -365,8 +458,6 @@
                     DromTracker.enterReview(modelObj.id, currentReviewId, mode);
                 }
 
-                markReviewAsViewed(modelObj.id, currentReviewId);
-
                 window.CURRENT_REVIEW_CONTEXT = {
                     modelId: modelObj.id,
                     reviewId: currentReviewId,
@@ -376,7 +467,6 @@
                 };
                 document.dispatchEvent(new CustomEvent('drom:reviewLoaded', { detail: window.CURRENT_REVIEW_CONTEXT }));
 
-                // Заполняем текст задания и в десктопном, и в мобильном блоках
                 document.querySelectorAll('.js-review-task-text').forEach(el => {
                     el.textContent = window.CURRENT_REVIEW_CONTEXT.task;
                 });
@@ -434,7 +524,7 @@
                         const span = document.createElement('span');
                         span.id = fragment.id;
                         span.textContent = fragment.text;
-                        span.className = 'scroll-mt-28 transition-colors';
+                        span.className = 'scroll-mt-32 transition-colors';
 
                         const cleanFragTags = (fragment.tags || []).map(t => t.replace(/^#/, ''));
                         span.dataset.tags = JSON.stringify(cleanFragTags);
@@ -467,6 +557,9 @@
                     desktopBox.classList.remove('hidden');
                     mobileBar.classList.remove('hidden');
 
+                    const countEl = document.getElementById('mobile-tags-count');
+                    if (countEl) countEl.textContent = uniqueTags.length;
+
                     const desktopList = document.getElementById('desktop-tags-list');
                     const mobileList = document.getElementById('mobile-tags-list');
                     desktopList.innerHTML = '';
@@ -475,8 +568,10 @@
                     uniqueTags.forEach(tagName => {
                         const dBtn = document.createElement('button');
                         dBtn.type = 'button';
-                        dBtn.className = 'tag-jump-btn group w-full flex items-center justify-between gap-2 text-left px-3 py-2.5 rounded-xl text-sm bg-[#242428] hover:bg-[#2e2e34] border border-neutral-700/70 hover:border-dromRed/60 text-neutral-100 transition cursor-pointer';
-                        dBtn.innerHTML = `<span class="truncate font-medium">${tagName}</span>`;
+                        dBtn.className = 'tag-jump-btn group w-full flex items-center justify-between gap-2 text-left px-3 py-2.5 rounded-xl text-sm bg-[#261d20] hover:bg-dromRed/20 border border-dromRed/30 hover:border-dromRed text-neutral-100 transition cursor-pointer';
+                        dBtn.innerHTML = `
+                            <span class="truncate font-medium">${tagName}</span>
+                        `;
                         dBtn.addEventListener('click', () => {
                             highlightActiveButton(dBtn);
                             scrollToAndHighlightTag(tagName);
@@ -485,8 +580,10 @@
 
                         const mBtn = document.createElement('button');
                         mBtn.type = 'button';
-                        mBtn.className = 'tag-jump-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#242428] active:scale-95 text-white border border-neutral-700 shadow-sm transition cursor-pointer';
-                        mBtn.innerHTML = `<span>${tagName}</span>`;
+                        mBtn.className = 'tag-jump-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#291e21] active:scale-95 text-white border border-dromRed/45 transition cursor-pointer';
+                        mBtn.innerHTML = `
+                            <span>${tagName}</span>
+                        `;
                         mBtn.addEventListener('click', () => {
                             highlightActiveButton(mBtn);
                             scrollToAndHighlightTag(tagName);

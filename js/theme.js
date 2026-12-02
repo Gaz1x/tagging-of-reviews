@@ -171,7 +171,7 @@
       color: #15803d !important;
     }
 
-    /* Закреплённый блок с заданием на detail.html */
+    /* Блоки с заданием на detail.html (десктопный справа и мобильный снизу) */
     html.theme-light .task-banner-card {
       background-color: rgba(255, 255, 255, 0.96) !important;
       border-color: #e2e5ea !important;
@@ -208,42 +208,69 @@
       border-color: #e2e5ea !important;
     }
 
-    /* Кнопки-якоря тегов на десктопе и мобилке */
-    html.theme-light #desktop-tags-box span.text-neutral-300 {
-      color: #374151 !important;
+    /* Золотой маркер выделения текста в светлой теме */
+  /* Остальные совпадения в светлой теме — мягкий бледно-жёлтый */
+    html.theme-light #review-text-body span[data-tags].highlight-span {
+      background-color: rgba(254, 240, 138, 0.45) !important;
+      box-shadow: 0 0 0 2px rgba(254, 240, 138, 0.3) !important;
+      color: #1f2937 !important;
     }
+
+    /* Текущий активный фрагмент в светлой теме — яркий маркер */
+    html.theme-light #review-text-body span[data-tags].highlight-span.active-match {
+      background-color: #fde047 !important;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.85) !important;
+      color: #000000 !important;
+    }
+
+    /* Кнопки-якоря тегов на десктопе и мобилке */
+    html.theme-light #desktop-tags-box {
+      background-color: #fffafa !important;
+      border-color: rgba(219, 29, 36, 0.25) !important;
+      border-top-color: #db1d24 !important;
+      box-shadow: 0 4px 14px rgba(219, 29, 36, 0.06) !important;
+    }
+    html.theme-light #desktop-tags-box span.text-white {
+      color: #111827 !important;
+    }
+
     html.theme-light .tag-jump-btn,
     html.theme-light #desktop-tags-list button,
     html.theme-light #mobile-tags-list button {
-      background-color: #f8f9fa !important;
-      border-color: #d1d5db !important;
+      background-color: #ffffff !important;
+      border-color: rgba(219, 29, 36, 0.35) !important;
       color: #111827 !important;
-      box-shadow: none !important;
+      box-shadow: 0 1px 2px rgba(219, 29, 36, 0.05) !important;
     }
     html.theme-light .tag-jump-btn:hover,
     html.theme-light #desktop-tags-list button:hover,
     html.theme-light #mobile-tags-list button:hover {
-      background-color: #eef0f4 !important;
+      background-color: #fef2f2 !important;
       border-color: #db1d24 !important;
     }
     /* Активный выбранный тег в светлой теме */
+    .tag-jump-btn.is-active span:last-child,
+    html.theme-light .tag-jump-btn.is-active span:last-child {
+      color: #ffffff !important;
+    }
     html.theme-light .tag-jump-btn.is-active,
     html.theme-light #desktop-tags-list button.is-active,
     html.theme-light #mobile-tags-list button.is-active {
-      background-color: rgba(219, 29, 36, 0.1) !important;
+      background-color: #db1d24 !important;
       border-color: #db1d24 !important;
-      color: #b91c1c !important;
-      font-weight: 600 !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
     }
 
-    /* Мобильная липкая панель тегов */
+    /* Мобильная липкая панель тегов в светлой теме */
     html.theme-light #mobile-tags-bar {
-      background-color: rgba(244, 245, 247, 0.96) !important;
-      border-color: #e2e5ea !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+      background-color: rgba(255, 248, 248, 0.97) !important;
+      border-top-color: #db1d24 !important;
+      border-bottom-color: rgba(219, 29, 36, 0.25) !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06) !important;
     }
-    html.theme-light #mobile-tags-bar .bg-gradient-to-l {
-      background-image: linear-gradient(to left, #f4f5f7, transparent) !important;
+    html.theme-light #mobile-tags-caption {
+      color: #111827 !important;
     }
 
     /* Модальные окна (ответ на задание и итоговая обратная связь из feedback.js) */
