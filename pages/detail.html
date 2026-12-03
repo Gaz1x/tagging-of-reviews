@@ -87,7 +87,7 @@
 <body class="bg-pageBg font-sans text-white min-h-screen antialiased">
 
     <!-- ЧИСТАЯ ШАПКА detail.html -->
-    <header class="border-b border-neutral-800 bg-[#121316] sticky top-0 z-30">
+    <header class="border-b border-neutral-800 bg-[#121316]">
         <div class="max-w-[1040px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <a href="review.html" id="logo-link" class="bg-dromRed text-white font-bold px-2 sm:px-2.5 py-1 rounded text-[11px] tracking-wider">
@@ -196,14 +196,14 @@
 
                 <!-- МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОГО ПЕРЕХОДА С ИНДИКАЦИЕЙ СВАЙПА -->
                 <div id="mobile-tags-bar"
-                    class="hidden lg:hidden sticky top-12 z-20 bg-[#191416]/95 backdrop-blur border-t-2 border-t-dromRed border-b border-b-dromRed/30 -mx-4 px-4 py-2.5 mb-4 shadow-lg shadow-black/50">
+                    class="hidden lg:hidden sticky top-0 z-20 bg-[#191416]/95 backdrop-blur border-t-2 border-t-dromRed border-b border-b-dromRed/30 -mx-4 px-4 py-2.5 mb-4 shadow-lg shadow-black/50">
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <span id="mobile-tags-caption" class="text-[11px] font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-                            <span class="bg-dromRed text-white px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wide">ТЕМЫ</span>
-                            <span id="mobile-tags-count" class="text-dromRed font-bold text-[11px]">0</span>
-                            <span id="mobile-swipe-hint" class="text-neutral-400 font-normal normal-case tracking-normal">
-                                · свайпайте <span class="animate-swipe-arrow text-dromRed font-bold">→</span>
-                            </span>
+                            <span class="bg-dromRed text-white px-1.5 py-0.5 rounded text-[18px] font-extrabold tracking-wide">Перейти к теме</span>
+                            <span id="mobile-tags-count" class="text-dromRed font-bold text-[14px]">Всего тем 0</span>
+                            <!-- <span id="mobile-swipe-hint" class="text-neutral-400 font-normal normal-case tracking-normal">
+                                листните <span class="animate-swipe-arrow text-dromRed font-bold">→</span>
+                            </span> -->
                         </span>
                         <button type="button"
                                 class="js-next-match-btn hidden shrink-0 bg-dromRed text-white font-semibold px-2.5 py-0.5 rounded-md text-[11px] active:scale-95 transition">
@@ -217,7 +217,7 @@
                         </div>
 
                         <button type="button" id="mobile-tags-scroll-btn" aria-label="Прокрутить теги вправо"
-                            class="hidden absolute right-0 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#2b1f22] border border-dromRed/60 text-white shadow-md flex items-center justify-center text-sm font-bold active:scale-90 transition">
+                            class="hidden absolute right-0 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#2b1f22] border border-dromRed/60 text-white shadow-md flex items-center justify-center text-sm active:scale-90 transition">
                             ›
                         </button>
                     </div>
@@ -260,7 +260,6 @@
                     </button>
                 </section>
 
-                <!-- БЛОК ТЕГОВ (показывается только при mode === 'tags') -->
                 <!-- БЛОК ТЕГОВ (Desktop) -->
                 <div id="desktop-tags-box" class="hidden bg-[#1a1517] border border-dromRed/35 border-t-[3px] border-t-dromRed rounded-2xl p-4 shadow-lg shadow-black/30">
                     <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-dromRed/20">
@@ -558,7 +557,7 @@
                     mobileBar.classList.remove('hidden');
 
                     const countEl = document.getElementById('mobile-tags-count');
-                    if (countEl) countEl.textContent = uniqueTags.length;
+                    if (countEl) countEl.textContent = "Всего тем " + uniqueTags.length;
 
                     const desktopList = document.getElementById('desktop-tags-list');
                     const mobileList = document.getElementById('mobile-tags-list');
@@ -580,7 +579,7 @@
 
                         const mBtn = document.createElement('button');
                         mBtn.type = 'button';
-                        mBtn.className = 'tag-jump-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#291e21] active:scale-95 text-white border border-dromRed/45 transition cursor-pointer';
+                        mBtn.className = 'tag-jump-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[16px] font-semibold bg-[#291e21] active:scale-95 text-white border border-dromRed/45 transition cursor-pointer';
                         mBtn.innerHTML = `
                             <span>${tagName}</span>
                         `;
