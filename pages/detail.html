@@ -585,6 +585,11 @@
                         `;
                         mBtn.addEventListener('click', () => {
                             highlightActiveButton(mBtn);
+                            
+                            // Плавная прокрутка самой кнопки к центру горизонтального контейнера
+                            mBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                            
+                            // Прокрутка основного текста к нужному фрагменту (ваша существующая логика)
                             scrollToAndHighlightTag(tagName);
                         });
                         mobileList.appendChild(mBtn);
